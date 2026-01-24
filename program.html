@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BHOOMI BHOJAN</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@700;900&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase configuration - available globally
+        window.SUPABASE_CONFIG = {
+            url: 'https://dvlkvhkimhdbdsciveon.supabase.co',
+            key: 'sb_publishable_KRsLacrGSpd008VXuZf20Q_RiouguCN'
+        };
+    </script>
+
+    <style>
+        :root {
+            /* Pro Theme */
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #34d399;
+            --accent: #f59e0b;
+            --surface: #ffffff;
+            --text-main: #111827;
+            --text-secondary: #4b5563;
+            --danger: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Navy to Deep Teal Gradient - High Contrast for Green Elements */
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #115e59, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.025em;
+            font-weight: 700;
+        }
+
+        /* Animations */
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translate(0, -10px) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(20px, 100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pageOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Components */
+        .mobile-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.9);
+            position: relative;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            /* Pro Desktop Styles */
+        }
+
+        @media (min-width: 500px) {
+            .mobile-container {
+                height: 90vh;
+                min-height: auto;
+                border-radius: 32px;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        /* Leaf System */
+        #leaf-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-leaf {
+            position: absolute;
+            color: var(--primary-light);
+            /* Lighter green for visibility on dark bg */
+            opacity: 0.6;
+            filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.4));
+            /* Glow effect */
+            animation: fall linear infinite;
+        }
+
+        .hero-leaf {
+            position: fixed;
+            /* Fixed to allow viewport targeting */
+            font-size: 2rem;
+            color: var(--primary);
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+            z-index: 999;
+            /* Above everything */
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* UI Elements */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--glass-shadow);
+            margin: 16px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-main);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            margin-bottom: 16px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+            transform: scale(1.01);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding-bottom: 80px;
+            overflow-y: auto;
+        }
+
+        .page-center {
+            justify-content: center;
+        }
+
+        .page.active {
+            display: flex;
+            animation: pageIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Language Toggle */
+        .lang-switch {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .lang-btn {
+            padding: 8px 12px;
+            border-radius: 16px;
+            border: none;
+            background: transparent;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .role-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .role-card:active {
+            transform: scale(0.98);
+        }
+
+        .lang-switch-container {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+        }
+
+        .lang-dropdown {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            width: 160px;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .lang-dropdown.open .lang-list {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main);
+            gap: 8px;
+            user-select: none;
+        }
+
+        .lang-list {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 200px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px) scale(0.95);
+            transform-origin: top right;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .lang-option {
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .lang-option:hover {
+            background: rgba(var(--primary), 0.05);
+            /* Assuming var(--primary) is hex, we might need rgba fallback or light color */
+            background: #f0fdf4;
+            color: var(--primary);
+        }
+
+        .lang-option.selected {
+            background: var(--primary);
+            color: white;
+        }
+
+        .lang-arrow {
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .lang-dropdown.open .lang-arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="leaf-container"></div>
+    <!-- Hero Leaf Element: Fixed position for accurate landing -->
+    <i id="hero-leaf" class="fas fa-leaf hero-leaf"></i>
+
+    <div class="loader-container" id="globalLoader">
+        <div class="spinner"></div>
+        <h3 style="margin-top: 16px; color: var(--primary); font-weight: 700;">Bhoomi Bhojan</h3>
+    </div>
+
+    <div class="mobile-container">
+
+        <!-- Language Switcher (Visible on Login) -->
+        <!-- Language Switcher Custom Dropdown -->
+        <div class="lang-switch-container" id="lang-switch-container" style="display:none;">
+            <div class="lang-dropdown" id="langDropdown">
+                <div class="lang-toggle" onclick="toggleLanguageMenu()">
+                    <span id="current-lang-label"><i class="fas fa-globe"></i> English</span>
+                    <i class="fas fa-chevron-down lang-arrow"></i>
+                </div>
+                <div class="lang-list">
+                    <div class="lang-option selected" onclick="setLanguage('en')">English</div>
+                    <div class="lang-option" onclick="setLanguage('hi')">हिंदी <span
+                            style="font-size:0.8em; opacity:0.6">(Hindi)</span></div>
+                    <div class="lang-option" onclick="setLanguage('te')">తెలుగు <span
+                            style="font-size:0.8em; opacity:0.6">(Telugu)</span></div>
+                    <div class="lang-option" onclick="setLanguage('ta')">தமிழ் <span
+                            style="font-size:0.8em; opacity:0.6">(Tamil)</span></div>
+                    <div class="lang-option" onclick="setLanguage('ml')">മലയാളം <span
+                            style="font-size:0.8em; opacity:0.6">(Malayalam)</span></div>
+                    <div class="lang-option" onclick="setLanguage('kn')">ಕನ್ನಡ <span
+                            style="font-size:0.8em; opacity:0.6">(Kannada)</span></div>
+                    <div class="lang-option" onclick="setLanguage('gu')">ગુજરાતી <span
+                            style="font-size:0.8em; opacity:0.6">(Gujarati)</span></div>
+                    <div class="lang-option" onclick="setLanguage('mr')">मराठी <span
+                            style="font-size:0.8em; opacity:0.6">(Marathi)</span></div>
+                    <div class="lang-option" onclick="setLanguage('pa')">ਪੰਜਾਬੀ <span
+                            style="font-size:0.8em; opacity:0.6">(Punjabi)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- >>> LOGIN PAGE <<< -->
+        <div id="page-login" class="page active">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px;">
+
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <div
+                        style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.5); transform: rotate(-5deg); animation: float 6s ease-in-out infinite;">
+                        <i class="fas fa-leaf" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <h1 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 8px;" data-i18n="app_title">
+                        Bhoomi Bhojan</h1>
+                    <p style="color: var(--text-secondary);" data-i18n="app_tagline">Redistributing Surplus, Feeding
+                        Seelen.</p>
+                </div>
+
+                <div class="glass-card" id="login-card">
+                    <label style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; display: block;"
+                        data-i18n="lbl_mobile">Mobile Number</label>
+
+                    <!-- Target for Leaf: The name input wrapper -->
+                    <div id="creds-wrapper">
+                        <input type="text" id="input-name" data-i18n-placeholder="ph_name" placeholder="Your Name"
+                            style="padding-left: 16px; margin-bottom: 16px;">
+                    </div>
+
+                    <div style="position: relative;">
+                        <i class="fas fa-phone-alt"
+                            style="position: absolute; left: 16px; top: 18px; color: var(--text-secondary);"></i>
+                        <input type="tel" id="input-mobile" placeholder="9876543210"
+                            style="padding-left: 48px; margin-bottom: 24px;" maxlength="10">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="handleLogin()">
+                        <span data-i18n="btn_otp">Get OTP</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <p style="text-align: center; font-size: 0.8rem; color: var(--text-secondary); margin-top: 16px;"
+                        data-i18n="terms">By continuing, you agree to our Terms.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- >>> OTP PAGE <<< -->
+        <div id="page-otp" class="page">
+            <div style="padding: 24px;">
+                <div class="btn-icon" onclick="navTo('page-login')" style="margin-bottom: 24px;"><i
+                        class="fas fa-arrow-left"></i></div>
+                <h1 style="margin-bottom: 8px;" data-i18n="otp_title">Verification</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 32px;" data-i18n="otp_desc">Enter the 6-digit
+                    code sent to your number.</p>
+
+                <div id="otp-error"
+                    style="display: none; color: var(--danger); background: rgba(239, 68, 68, 0.1); padding: 12px; border-radius: 12px; margin-bottom: 16px; text-align: center; font-size: 0.9rem;">
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 32px;">
+                    <input type="text" id="otp-0" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(0, this.value)" onkeydown="handleOtpKeyDown(0, event)">
+                    <input type="text" id="otp-1" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(1, this.value)" onkeydown="handleOtpKeyDown(1, event)">
+                    <input type="text" id="otp-2" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(2, this.value)" onkeydown="handleOtpKeyDown(2, event)">
+                    <input type="text" id="otp-3" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(3, this.value)" onkeydown="handleOtpKeyDown(3, event)">
+                    <input type="text" id="otp-4" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(4, this.value)" onkeydown="handleOtpKeyDown(4, event)">
+                    <input type="text" id="otp-5" class="otp-box" maxlength="1" inputmode="numeric"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem;"
+                        oninput="handleOtpInput(5, this.value)" onkeydown="handleOtpKeyDown(5, event)">
+                </div>
+
+                <div id="otp-resend" style="text-align: center; margin-bottom: 16px; display: none;">
+                    <button onclick="resendOtp()"
+                        style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 0.9rem;">
+                        <span data-i18n="resend_otp">Resend OTP</span> (<span id="otp-countdown">30</span>s)
+                    </button>
+                </div>
+
+                <button class="btn btn-primary" onclick="verifyOtp()" id="btn-verify-otp" data-i18n="btn_verify">
+                    <span>Verify Now</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- >>> ROLE SELECTION <<< -->
+        <div id="page-roles" class="page page-center">
+            <div style="padding: 24px; width: 100%;">
+                <div style="margin-bottom: 32px;">
+                    <h2 style="font-size: 1.8rem;"><span data-i18n="welcome">Welcome</span>, <span
+                            id="user-display">User</span></h2>
+                    <p style="color: var(--text-secondary);" data-i18n="role_subtitle">Choose your role to begin</p>
+                </div>
+
+                <div class="role-card" onclick="navTo('page-donor')"
+                    style="animation: slideUpFade 0.4s ease-out forwards;">
+                    <div
+                        style="width: 50px; height: 50px; background: #fef2f2; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-heart" style="color: #ef4444; font-size: 1.2rem;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="font-size: 1.1rem;" data-i18n="role_donate">Donate Food</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="role_donate_desc">Give
+                            surplus food to needy.</p>
+                    </div>
+                </div>
+
+                <div class="role-card" onclick="navTo('page-volunteer-login')"
+                    style="animation: slideUpFade 0.4s ease-out 0.1s forwards;">
+                    <div
+                        style="width: 50px; height: 50px; background: #ecfdf5; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-hands-helping" style="color: var(--primary); font-size: 1.2rem;"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="font-size: 1.1rem;" data-i18n="role_vol">Volunteer</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="role_vol_desc">Pickup &
+                            Deliver Food.</p>
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-top: 32px; animation: slideUpFade 0.4s ease-out 0.2s forwards;">
+                    <button class="btn btn-secondary"
+                        style="width: auto; padding: 12px 24px; display: inline-flex; border-radius: 50px; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05);"
+                        onclick="navTo('page-login')">
+                        <i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- >>> VOLUNTEER LOGIN (SECURITY) <<< -->
+        <div id="page-volunteer-login" class="page page-center">
+            <div style="padding: 24px; width: 100%;">
+                <div class="btn-icon" onclick="navTo('page-roles')" style="margin-bottom: 24px;"><i
+                        class="fas fa-arrow-left"></i></div>
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div
+                        style="width: 60px; height: 60px; background: #d1fae5; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-shield-alt" style="color: var(--primary); font-size: 1.5rem;"></i>
+                    </div>
+                    <h2 style="font-size: 1.8rem;">Volunteer Access</h2>
+                    <p style="color: var(--text-secondary);">Security Verification Required</p>
+                </div>
+
+                <div class="glass-card">
+                    <label style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; display: block;">Registered
+                        Mobile</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-phone-alt"
+                            style="position: absolute; left: 16px; top: 18px; color: var(--text-secondary);"></i>
+                        <input type="tel" id="vol-mobile" placeholder="9876543210"
+                            style="padding-left: 48px; margin-bottom: 24px;" maxlength="10">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendVolunteerOtp()">
+                        Verify Number <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-volunteer-otp" class="page page-center">
+            <div style="padding: 24px; width: 100%;">
+                <h2 style="margin-bottom: 8px;">Enter OTP</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 32px;">4-digit code sent to your number.</p>
+                <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 32px;">
+                    <input type="text" class="otp-box-vol" maxlength="1"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem; border-radius:12px; border:1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.8);">
+                    <input type="text" class="otp-box-vol" maxlength="1"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem; border-radius:12px; border:1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.8);">
+                    <input type="text" class="otp-box-vol" maxlength="1"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem; border-radius:12px; border:1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.8);">
+                    <input type="text" class="otp-box-vol" maxlength="1"
+                        style="width: 60px; height: 60px; text-align: center; font-size: 1.5rem; border-radius:12px; border:1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.8);">
+                </div>
+                <button class="btn btn-primary" onclick="verifyVolunteerOtp()">Confirm Access</button>
+            </div>
+        </div>
+
+        <!-- >>> DONOR PAGE <<< -->
+        <div id="page-donor" class="page">
+            <div style="padding: 24px;">
+                <div class="btn-icon" onclick="navTo('page-roles')" style="margin-bottom: 16px;"><i
+                        class="fas fa-arrow-left"></i></div>
+                <h1 style="margin-bottom: 8px;" data-i18n="donor_title">Donate Food</h1>
+
+                <div class="glass-card">
+                    <label data-i18n="lbl_food">Food Item Name</label>
+                    <input type="text" id="donor-food" data-i18n-placeholder="ph_food">
+
+                    <label data-i18n="lbl_type">Food Type</label>
+                    <select id="donor-type">
+                        <option value="Cooked" data-i18n="opt_cooked">Cooked Meal</option>
+                        <option value="Raw" data-i18n="opt_raw">Raw Ingredients</option>
+                        <option value="Packaged" data-i18n="opt_pkg">Packaged Food</option>
+                        <option value="FruitsVegetables" data-i18n="opt_fruits">Fruits & Vegetables</option>
+                        <option value="Grains" data-i18n="opt_grains">Grains & Pulses</option>
+                        <option value="Dairy" data-i18n="opt_dairy">Dairy Products</option>
+                        <option value="Other" data-i18n="opt_other">Other</option>
+                    </select>
+
+                    <label data-i18n="lbl_qty">Quantity</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" id="donor-qty" placeholder="Amount">
+                        <select id="donor-unit">
+                            <option value="Servings" data-i18n="unit_servings">Servings</option>
+                            <option value="kg" data-i18n="unit_kg">kg</option>
+                            <option value="Plates" data-i18n="unit_plates">Plates</option>
+                            <option value="Liters" data-i18n="unit_liters">Liters</option>
+                            <option value="Pieces" data-i18n="unit_pieces">Pieces</option>
+                        </select>
+                    </div>
+
+                    <label data-i18n="lbl_addr">Pickup Address</label>
+                    <textarea id="donor-address" rows="3" data-i18n-placeholder="ph_addr"></textarea>
+
+                    <button class="btn btn-secondary" onclick="detectLocation()" style="margin-bottom: 24px;">
+                        <i class="fas fa-location-arrow"></i> <span data-i18n="btn_detect">Detect Location</span>
+                    </button>
+
+                    <button class="btn btn-primary" onclick="submitDonation()">
+                        <i class="fas fa-check"></i> <span data-i18n="btn_submit">Submit Donation</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- >>> RECEIVER PAGES (Shortened for brevity but fully functional) <<< -->
+        <div id="page-receiver" class="page">
+            <div style="padding: 24px;">
+                <div class="btn-icon" onclick="navTo('page-roles')" style="margin-bottom: 16px;"><i
+                        class="fas fa-arrow-left"></i></div>
+                <h1 data-i18n="rec_title">Nearby Food</h1>
+                <div id="receiver-location-status" style="margin-bottom: 16px; color: var(--text-secondary);">...</div>
+            </div>
+            <div id="init-receiver-view" style="padding: 24px; text-align: center;">
+                <i class="fas fa-search-location"
+                    style="font-size: 3rem; color: var(--primary); margin-bottom: 16px;"></i>
+                <h3 data-i18n="rec_find">Find Food Nearby</h3>
+                <p style="margin-bottom: 24px;" data-i18n="rec_loc_msg">We need your location to show available
+                    donations.</p>
+                <button class="btn btn-primary" onclick="detectReceiverLocation()"><span data-i18n="btn_detect">Detect
+                        Location</span></button>
+            </div>
+            <div id="donation-feed" style="padding: 0 24px;"></div>
+        </div>
+
+        <div id="page-detail" class="page">
+            <div style="padding: 24px;">
+                <div class="btn-icon" onclick="navTo('page-receiver')" style="margin-bottom: 16px;"><i
+                        class="fas fa-arrow-left"></i></div>
+                <h2 id="detail-title"></h2>
+                <p id="detail-subtitle" style="color: var(--text-secondary); margin-bottom: 24px;"></p>
+                <div class="glass-card">
+                    <h4 data-i18n="lbl_addr">Pickup Location</h4>
+                    <p id="detail-address"></p>
+                    <button class="btn btn-secondary" onclick="openGoogleMaps()" style="margin-top:16px"><span
+                            data-i18n="btn_directions">Get Directions</span></button>
+                </div>
+                <!-- QC FORM -->
+                <div class="glass-card">
+                    <h3 data-i18n="qc_title">Quality Check</h3>
+                    <div id="quality-form">
+                        <label data-i18n="qc_expiry">Expiry Date</label>
+                        <input type="date" id="qc-expiry">
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div>
+                                <label data-i18n="qc_veg">Diet Type</label>
+                                <select id="qc-veg">
+                                    <option value="true" data-i18n="opt_veg">Vegetarian</option>
+                                    <option value="false" data-i18n="opt_nonveg">Non-Vegetarian</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label data-i18n="qc_state">Cooking State</label>
+                                <select id="qc-state">
+                                    <option value="cooked" data-i18n="opt_cooked">Cooked</option>
+                                    <option value="packaged" data-i18n="opt_pkg">Packaged</option>
+                                    <option value="raw" data-i18n="opt_raw">Raw</option>
+                                    <option value="overcooked" data-i18n="opt_over">Overcooked</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label data-i18n="qc_cat">Food Category</label>
+                        <select id="qc-category">
+                            <option value="rice" data-i18n="opt_rice">Rice</option>
+                            <option value="curry" data-i18n="opt_curry">Curry</option>
+                            <option value="fried" data-i18n="opt_fried">Fried</option>
+                            <option value="dry" data-i18n="opt_dry">Dry</option>
+                        </select>
+
+                        <label data-i18n="qc_hours">Hours Since Cooked</label>
+                        <input type="number" id="qc-hours" placeholder="e.g. 2">
+
+                        <div
+                            style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding: 12px; background: rgba(239, 68, 68, 0.1); border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.2);">
+                            <input type="checkbox" id="qc-smell" style="width: 24px; height: 24px; margin: 0;">
+                            <label for="qc-smell" style="margin: 0; color: var(--danger); font-weight: 600;"
+                                data-i18n="qc_smell">Bad Smell Detected?</label>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="runQualityCheck()" id="btn-qc">
+                            <i class="fas fa-microscope"></i> <span data-i18n="btn_analyze">Analyze</span>
+                        </button>
+                    </div>
+                    <div id="quality-result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-delivery" class="page">
+            <div style="padding: 24px;">
+                <h1 data-i18n="dest_title">Select Destination</h1>
+                <p id="delivery-msg"></p>
+                <div id="facility-list"></div>
+            </div>
+        </div>
+
+        <div id="page-success" class="page">
+            <div style="padding: 24px; text-align: center; margin-top: 50px;">
+                <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--primary);"></i>
+                <h2 data-i18n="success_title">Donation Claimed!</h2>
+                <p id="success-msg"></p>
+                <button class="btn btn-primary" onclick="navTo('page-roles')" style="margin-top: 24px;"
+                    data-i18n="btn_home">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- >>> VOLUNTEER DASHBOARD <<< -->
+        <div id="page-volunteer-dashboard" class="page">
+            <div style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h1 style="margin: 0;">Volunteer Dashboard</h1>
+                    <button class="btn btn-secondary" onclick="navTo('page-roles')"
+                        style="width: auto; padding: 8px 16px; font-size: 0.9rem;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
+                    <div class="glass-card" style="padding: 16px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);"
+                            id="vol-stat-available">0</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Available</div>
+                    </div>
+                    <div class="glass-card" style="padding: 16px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent);" id="vol-stat-claimed">0
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Claimed</div>
+                    </div>
+                    <div class="glass-card" style="padding: 16px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-dark);"
+                            id="vol-stat-completed">0</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Completed</div>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div
+                    style="display: flex; gap: 8px; margin-bottom: 16px; background: rgba(255,255,255,0.5); padding: 4px; border-radius: 12px;">
+                    <button class="vol-tab active" onclick="switchVolTab('available')" id="tab-available"
+                        style="flex: 1; padding: 10px; border: none; background: var(--primary); color: white; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        Available
+                    </button>
+                    <button class="vol-tab" onclick="switchVolTab('claimed')" id="tab-claimed"
+                        style="flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        My Claims
+                    </button>
+                </div>
+
+                <!-- Donations List -->
+                <div id="vol-donations-list"></div>
+
+                <!-- Quality Check Modal (Hidden by default) -->
+                <div id="vol-qc-modal"
+                    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                    <div class="glass-card" style="width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto;">
+                        <h3 style="margin-bottom: 16px;">Quality Check</h3>
+                        <div id="vol-qc-content"></div>
+                        <div style="display: flex; gap: 8px; margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="closeQCModal()" style="flex: 1;">Cancel</button>
+                            <button class="btn btn-primary" onclick="submitQualityCheck()"
+                                style="flex: 1;">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const I18N = {
+            en: {
+                app_title: "Bhoomi Bhojan",
+                app_tagline: "Redistributing Surplus, Feeding Seelen.",
+                lbl_mobile: "Mobile Number",
+                ph_name: "Your Name",
+                btn_otp: "Get OTP",
+                terms: "By continuing, you agree to our Terms.",
+                otp_title: "Verification",
+                otp_desc: "Enter the 6-digit code sent to your number.",
+                btn_verify: "Verify Now",
+                welcome: "Welcome",
+                role_subtitle: "Choose your role to begin",
+                role_donate: "Donate Food",
+                role_donate_desc: "Give surplus food to needy.",
+                role_receive: "Receive Food",
+                role_receive_desc: "Find available food nearby.",
+                donor_title: "Donate Food",
+                lbl_food: "Food Name",
+                ph_food: "e.g. Veg Biryani",
+                lbl_type: "Food Type",
+                opt_cooked: "Cooked Meal",
+                opt_raw: "Raw Ingredients",
+                opt_pkg: "Packaged",
+                opt_fruits: "Fruits & Vegetables",
+                opt_grains: "Grains & Pulses",
+                opt_dairy: "Dairy Products",
+                opt_other: "Other",
+                lbl_qty: "Quantity",
+                lbl_addr: "Pickup Address",
+                ph_addr: "Full address...",
+                unit_kg: "Kilograms",
+                unit_servings: "Servings",
+                unit_plates: "Plates",
+                unit_liters: "Liters",
+                unit_pieces: "Pieces",
+                btn_detect: "Detect Location",
+                btn_submit: "Submit Donation",
+                rec_title: "Nearby Food",
+                rec_find: "Find Food",
+                rec_loc_msg: "We need your location.",
+                btn_directions: "Get Directions",
+                qc_title: "Quality Check",
+                qc_expiry: "Expiry Date",
+                qc_smell: "Bad Smell Detected?",
+                qc_veg: "Diet Type",
+                qc_state: "Cooking State",
+                qc_cat: "Food Category",
+                qc_hours: "Hours Since Cooked",
+                opt_veg: "Vegetarian",
+                opt_nonveg: "Non-Vegetarian",
+                opt_over: "Overcooked",
+                opt_rice: "Rice",
+                opt_curry: "Curry",
+                opt_fried: "Fried",
+                opt_dry: "Dry",
+                btn_analyze: "Analyze Quality",
+                dest_title: "Select Destination",
+                success_title: "Donation Claimed!",
+                role_vol: "Volunteer",
+                role_vol_desc: "Pickup & Deliver Food",
+                btn_directions: "Get Directions",
+                btn_delivered: "Mark as Delivered",
+                type_gurukulam: "Gurukulam",
+                btn_home: "Back to Home"
+            },
+            hi: {
+                app_title: "भूमि भोजन",
+                app_tagline: "अतिरिक्त भोजन, सबकी सेवा।",
+                lbl_mobile: "मोबाइल नंबर",
+                ph_name: "आपका नाम",
+                btn_otp: "ओटीपी प्राप्त करें",
+                terms: "जारी रखकर, आप हमारी शर्तों से सहमत हैं।",
+                otp_title: "सत्यापन",
+                otp_desc: "आपके नंबर पर भेजा गया कोड दर्ज करें।",
+                btn_verify: "सत्यापित करें",
+                welcome: "स्वागत हे",
+                role_subtitle: "शुरू करने के लिए अपनी भूमिका चुनें",
+                role_donate: "भोजन दान करें",
+                role_donate_desc: "जरूरतमंदों को अतिरिक्त भोजन दें।",
+                role_receive: "भोजन प्राप्त करें",
+                role_receive_desc: "आसपास उपलब्ध भोजन खोजें।",
+                donor_title: "भोजन दान करें",
+                lbl_food: "भोजन का नाम",
+                ph_food: "जैसे: वेज बिरयानी",
+                lbl_type: "भोजन का प्रकार",
+                opt_cooked: "पकाया हुआ भोजन",
+                opt_raw: "कच्ची सामग्री",
+                opt_pkg: "पैकेज्ड भोजन",
+                opt_fruits: "फल और सब्जियाँ",
+                opt_grains: "अनाज और दालें",
+                opt_dairy: "डेयरी उत्पाद",
+                opt_other: "अन्य",
+                lbl_qty: "मात्रा",
+                lbl_addr: "पिकअप पता",
+                ph_addr: "पूरा पता...",
+                unit_kg: "किलोग्राम",
+                unit_servings: "परोसें",
+                unit_plates: "प्लेट",
+                unit_liters: "लीटर",
+                unit_pieces: "टुकड़े",
+                btn_detect: "स्थान का पता लगाएं",
+                btn_submit: "दान जमा करें",
+                rec_title: "आसपास का भोजन",
+                rec_find: "भोजन खोजें",
+                rec_loc_msg: "हमें आपके स्थान की आवश्यकता है।",
+                btn_directions: "दिशा - निर्देश प्राप्त करें",
+                qc_title: "गुणवत्ता जांच",
+                qc_expiry: "समाप्ति तिथि",
+                qc_smell: "बदबू आ रही है?",
+                qc_veg: "आहार प्रकार",
+                qc_state: "पकाने की स्थिति",
+                qc_cat: "भोजन श्रेणी",
+                qc_hours: "कितने घंटे पहले पका?",
+                opt_veg: "शाकाहारी",
+                opt_nonveg: "मांसाहारी",
+                opt_over: "अधिक पकाया हुआ",
+                opt_rice: "चावल",
+                opt_curry: "करी",
+                opt_fried: "तला हुआ",
+                opt_dry: "सूखा",
+                btn_analyze: "गुणवत्ता जांचें",
+                dest_title: "गंतव्य चुनें",
+                success_title: "दान का दावा किया गया!",
+                role_vol: "स्वयंसेवक (Volunteer)",
+                role_vol_desc: "भोजन पिकअप और वितरण",
+                btn_directions: "दिशा - निर्देश प्राप्त करें",
+                btn_delivered: "वितरित चिह्नित करें",
+                type_gurukulam: "गुरुकुल",
+                btn_home: "घर वापस"
+            },
+            te: {
+                app_title: "భూమి భోజన్",
+                app_tagline: "అదనపు ఆహారాన్ని పంచుకోవడం, ఆత్మలను పోషించడం.",
+                lbl_mobile: "మొబైల్ నంబర్",
+                ph_name: "మీ పేరు",
+                btn_otp: "OTP పొందండి",
+                terms: "కొనసాగించడం ద్వారా, మీరు మా నిబంధనలను అంగీకరిస్తున్నారు.",
+                otp_title: "ధృవీకరణ",
+                otp_desc: "మీ నంబర్‌కు పంపిన కోడ్‌ను నమోదు చేయండి.",
+                btn_verify: "ఇప్పుడే ధృవీకరించండి",
+                welcome: "స్వాగతం",
+                role_subtitle: "ప్రారంభించడానికి మీ పాత్రను ఎంచుకోండి",
+                role_donate: "ఆహారాన్ని దానం చేయండి",
+                role_donate_desc: "అవసరమైన వారికి అదనపు ఆహారాన్ని ఇవ్వండి.",
+                role_receive: "ఆహారాన్ని స్వీకరించండి",
+                role_receive_desc: "సమీపంలో అందుబాటులో ఉన్న ఆహారాన్ని కనుగొనండి.",
+                donor_title: "ఆహారాన్ని దానం చేయండి",
+                lbl_food: "ఆహారం పేరు",
+                ph_food: "ఉదా. వెజ్ బిర్యానీ",
+                lbl_type: "ఆహార రకం",
+                opt_cooked: "వండిన భోజనం",
+                opt_raw: "పచ్చి పదార్థాలు",
+                opt_pkg: "ప్యాక్ చేయబడింది",
+                opt_fruits: "పండ్లు & కూరగాయలు",
+                opt_grains: "ధాన్యాలు & పప్పులు",
+                opt_dairy: "పాల ఉత్పత్తులు",
+                opt_other: "ఇతర",
+                lbl_qty: "పరిమాణం",
+                lbl_addr: "పికప్ చిరునామా",
+                ph_addr: "పూర్తి చిరునామా...",
+                unit_kg: "కిలోగ్రాములు",
+                unit_servings: "సర్వింగ్స్",
+                unit_plates: "ప్లేట్లు",
+                unit_liters: "లీటర్లు",
+                unit_pieces: "ముక్కలు",
+                btn_detect: "స్థానాన్ని గుర్తించండి",
+                btn_submit: "విరాళం సమర్పించండి",
+                rec_title: "సమీప ఆహారం",
+                rec_find: "ఆహారాన్ని కనుగొనండి",
+                rec_loc_msg: "మాకు మీ స్థానం అవసరం.",
+                btn_directions: "దిశలను పొందండి",
+                qc_title: "నాణ్యత తనిఖీ",
+                qc_expiry: "గడువు తేదీ",
+                qc_smell: "దుర్వాసన వస్తోందా?",
+                btn_analyze: "నాణ్యతను విశ్లేషించండి",
+                dest_title: "గమ్యస్థానాన్ని ఎంచుకోండి",
+                success_title: "విరాళం క్లెయిమ్ చేయబడింది!",
+                btn_home: "ఇంటికి వెళ్ళు"
+            },
+            ta: {
+                app_title: "பூமி போஜன்",
+                app_tagline: "உபரி உணவை மறுവിതரணம் செய்தல், உயிர்களுக்கு உணவளித்தல்.",
+                lbl_mobile: "மொபைல் எண்",
+                ph_name: "உங்கள் பெயர்",
+                btn_otp: "OTP பெறவும்",
+                terms: "தொடர்வதன் மூலம், எங்கள் விதிமுறைகளை ஏற்கிறீர்கள்.",
+                otp_title: "சரிபார்ப்பு",
+                otp_desc: "உங்கள் எண்ணுக்கு அனுப்பப்பட்ட குறியீட்டை உள்ளிடவும்.",
+                btn_verify: "இப்போது சரிபார்க்கவும்",
+                welcome: "வருக",
+                role_subtitle: "தொடங்க உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்",
+                role_donate: "உணவு நன்கொடை",
+                role_donate_desc: "தேவைப்படுவோருக்கு உபரி உணவை வழங்கவும்.",
+                role_receive: "உணவு பெறுதல்",
+                role_receive_desc: "அருகில் கிடைக்கும் உணவைக் கண்டறியவும்.",
+                donor_title: "உணவு நன்கொடை",
+                lbl_food: "உணவு பெயர்",
+                ph_food: "எ.கா. வெஜ் பிரியாணி",
+                lbl_type: "உணவு வகை",
+                opt_cooked: "சமைத்த உணவு",
+                opt_raw: "மூலப்பொருட்கள்",
+                opt_pkg: "பாக்கெட் உணவு",
+                opt_fruits: "பழங்கள் மற்றும் காய்கறிகள்",
+                opt_grains: "தானியங்கள் மற்றும் பருப்பு வகைகள்",
+                opt_dairy: "பால் பொருட்கள்",
+                opt_other: "பிற",
+                lbl_qty: "அலகு",
+                lbl_addr: "பிக்கப் முகவரி",
+                ph_addr: "முழு முகவரி...",
+                unit_kg: "கிலோகிராம்",
+                unit_servings: "சேவைகள்",
+                unit_plates: "தட்டுகள்",
+                unit_liters: "லிட்டர்",
+                unit_pieces: "துண்டுகள்",
+                btn_detect: "இருப்பிடத்தைக் கண்டறி",
+                btn_submit: "நன்கொடையைச் சமர்ப்பி",
+                rec_title: "அருகிலுள்ள உணவு",
+                rec_find: "உணவைக் கண்டுபிடி",
+                rec_loc_msg: "எங்களுக்கு உங்கள் இடம் தேவை.",
+                btn_directions: "வழிமுறைகளைப் பெறவும்",
+                qc_title: "தரச் சோதனை",
+                qc_expiry: "காலாவதி தேதி",
+                qc_smell: "துர்நாற்றம் உள்ளதா?",
+                btn_analyze: "தரத்தை பகுப்பாய்வு செய்",
+                dest_title: "சேருமிடத்தைத் தேர்ந்தெடுக்கவும்",
+                success_title: "நன்கொடை கோரப்பட்டது!",
+                btn_home: "முகப்புக்குத் திரும்பு"
+            },
+            ml: {
+                app_title: "ഭൂമി ഭോജൻ",
+                app_tagline: "അധിക ഭക്ഷണം വിതരണം ചെയ്യുന്നു, ജീവൻ സംരക്ഷിക്കുന്നു.",
+                lbl_mobile: "മൊബൈൽ നമ്പർ",
+                ph_name: "നിങ്ങളുടെ പേര്",
+                btn_otp: "OTP നേടുക",
+                terms: "തുടരുന്നതിലൂടെ, നിങ്ങൾ ഞങ്ങളുടെ വ്യവസ്ഥകൾ അംഗീകരിക്കുന്നു.",
+                otp_title: "പരിശോധന",
+                otp_desc: "നിങ്ങളുടെ നമ്പറിലേക്ക് അയച്ച കോഡ് നൽകുക.",
+                btn_verify: "ഇപ്പോൾ പരിശോധിക്കുക",
+                welcome: "സ്വാഗതം",
+                role_subtitle: "തുടങ്ങാൻ നിങ്ങളുടെ റോൾ തിരഞ്ഞെടുക്കുക",
+                role_donate: "ഭക്ഷണം ദാനം ചെയ്യുക",
+                role_donate_desc: "അധിക ഭക്ഷണം ആവശ്യക്കാർക്ക് നൽകുക.",
+                role_receive: "ഭക്ഷണം സ്വീകരിക്കുക",
+                role_receive_desc: "അടുത്തുള്ള ഭക്ഷണം കണ്ടെത്തുക.",
+                donor_title: "ഭക്ഷണം ദാനം ചെയ്യുക",
+                lbl_food: "ഭക്ഷണത്തിന്റെ പേര്",
+                ph_food: "ഉദാ. വെജ് ബിരിയാണി",
+                lbl_type: "ഭക്ഷണ തരം",
+                opt_cooked: "പാകം ചെയ്ത ഭക്ഷണം",
+                opt_raw: "പച്ചക്കറികൾ/അരി",
+                opt_pkg: "പാക്കറ്റ് ഭക്ഷണം",
+                opt_fruits: "പഴങ്ങളും പച്ചക്കറികളും",
+                opt_grains: "ധാന്യങ്ങളും പയറുകളും",
+                opt_dairy: "ഡയറി ഉൽപ്പന്നങ്ങൾ",
+                opt_other: "മറ്റുള്ളവ",
+                lbl_qty: "അളവ്",
+                lbl_addr: "പിക്കപ്പ് വിലാസം",
+                ph_addr: "പൂർണ്ണ വിലാസം...",
+                unit_kg: "കിലോഗ്രാം",
+                unit_servings: "സെർവിംഗ്സ്",
+                unit_plates: "പ്ലേറ്റുകൾ",
+                unit_liters: "ലിറ്റർ",
+                unit_pieces: "കഷണങ്ങൾ",
+                btn_detect: "സ്ഥലം കണ്ടെത്തുക",
+                btn_submit: "ദാനം സമർപ്പിക്കുക",
+                rec_title: "അടുത്തുള്ള ഭക്ഷണം",
+                rec_find: "ഭക്ഷണം കണ്ടെത്തുക",
+                rec_loc_msg: "ഞങ്ങൾക്ക് നിങ്ങളുടെ സ്ഥലം ആവശ്യമാണ്.",
+                btn_directions: "വഴി കാണിക്കുക",
+                qc_title: "ഗുണനിലവാര പരിശോധന",
+                qc_expiry: "കാലാവധി തീയതി",
+                qc_smell: "ദുർഗന്ധം ഉണ്ടോ?",
+                btn_analyze: "ഗുണനിലവാരം പരിശോധിക്കുക",
+                dest_title: "ലക്ഷ്യസ്ഥാനം തിരഞ്ഞെടുക്കുക",
+                success_title: "ദാനം സ്വീകരിച്ചു!",
+                btn_home: "ഹോമിലേക്ക്"
+            },
+            kn: {
+                app_title: "ಭೂಮಿ ಭೋಜನ",
+                app_tagline: "ಹೆಚ್ಚುವರಿ ಆಹಾರ ಹಂಚಿಕೆ, ಜೀವ ಪೋಷಣೆ.",
+                lbl_mobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+                ph_name: "ನಿಮ್ಮ ಹೆಸರು",
+                btn_otp: "OTP ಪಡೆಯಿರಿ",
+                terms: "ಮುಂದುವರಿಯುವ ಮೂಲಕ, ನೀವು ನಮ್ಮ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೀರಿ.",
+                otp_title: "ಪರಿಶೀಲನೆ",
+                otp_desc: "ನಿಮ್ಮ ಸಂಖ್ಯೆಗೆ ಕಳುಹಿಸಲಾದ ಕೋಡ್ ಅನ್ನು ನಮೂದಿಸಿ.",
+                btn_verify: "ಈಗ ಪರಿಶೀಲಿಸಿ",
+                welcome: "ಸ್ವಾಗತ",
+                role_subtitle: "ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                role_donate: "ಆಹಾರ ದಾನ ಮಾಡಿ",
+                role_donate_desc: "ಅಗತ್ಯವಿರುವವರಿಗೆ ಹೆಚ್ಚುವರಿ ಆಹಾರ ನೀಡಿ.",
+                role_receive: "ಆಹಾರ ಪಡೆಯಿರಿ",
+                role_receive_desc: "ಹತ್ತಿರದ ಲಭ್ಯವಿರುವ ಆಹಾರವನ್ನು ಹುಡುಕಿ.",
+                donor_title: "ಆಹಾರ ದಾನ ಮಾಡಿ",
+                lbl_food: "ಆಹಾರದ ಹೆಸರು",
+                ph_food: "ಉದಾ. ವೆಜ್ ಬಿರಿಯಾನಿ",
+                lbl_type: "ಆಹಾರದ ಪ್ರಕಾರ",
+                opt_cooked: "ಬೇಯಿಸಿದ ಊಟ",
+                opt_raw: "ಕಚ್ಚಾ ಪದಾರ್ಥಗಳು",
+                opt_pkg: "ಪ್ಯಾಕೇಜ್ ಮಾಡಿದ",
+                opt_fruits: "ಹಣ್ಣುಗಳು ಮತ್ತು ತರಕಾರಿಗಳು",
+                opt_grains: "ಧಾನ್ಯಗಳು ಮತ್ತು ಬೇಳೆಕಾಳುಗಳು",
+                opt_dairy: "ಡೈರಿ ಉತ್ಪನ್ನಗಳು",
+                opt_other: "ಇತರ",
+                lbl_qty: "ಪ್ರಮಾಣ",
+                lbl_addr: "ಪಿಕಪ್ ವಿಳಾಸ",
+                ph_addr: "ಪೂರ್ಣ ವಿಳಾಸ...",
+                unit_kg: "ಕಿಲೋಗ್ರಾಂ",
+                unit_servings: "ಸರ್ವಿಂಗ್‌ಗಳು",
+                unit_plates: "ಪ್ಲೇಟ್‌ಗಳು",
+                unit_liters: "ಲೀಟರ್‌ಗಳು",
+                unit_pieces: "ತುಂಡುಗಳು",
+                btn_detect: "ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಿ",
+                btn_submit: "ದೇಣಿಗೆ ಸಲ್ಲಿಸಿ",
+                rec_title: "ಹತ್ತಿರದ ಆಹಾರ",
+                rec_find: "ಆಹಾರ ಹುಡುಕಿ",
+                rec_loc_msg: "ನಮಗೆ ನಿಮ್ಮ ಸ್ಥಳದ ಅಗತ್ಯವಿದೆ.",
+                btn_directions: "ನಿನ್ನ ಸ್ಥಳ",
+                qc_title: "ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆ",
+                qc_expiry: "ಮುಕ್ತಾಯ ದಿನಾಂಕ",
+                qc_smell: "ಕೆಟ್ಟ ವಾಸನೆ ಇದೆಯೇ?",
+                btn_analyze: "ಗುಣಮಟ್ಟವನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                dest_title: "ಗಮ್ಯಸ್ಥಾನವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                success_title: "ದೇಣಿಗೆಯನ್ನು ಕ್ಲೈಮ್ ಮಾಡಲಾಗಿದೆ!",
+                btn_home: "ಮನೆಗೆ ಹಿಂತಿರುಗಿ"
+            },
+            gu: {
+                app_title: "ભૂમિ ભોજન",
+                app_tagline: "વધારાનું ભોજન વહેંચવું, જીવન પોષવું.",
+                lbl_mobile: "મોબાઈલ નંબર",
+                ph_name: "તમારું નામ",
+                btn_otp: "OTP મેળવો",
+                terms: "ચાલુ રાખીને, તમે અમારી શરતોથી સંમત થાઓ છો.",
+                otp_title: "ચકાસણી",
+                otp_desc: "તમારા નંબર પર મોકલેલ કોડ દાખલ કરો.",
+                btn_verify: "હવે ચકાસો",
+                welcome: "સ્વાગત છે",
+                role_subtitle: "શરૂ કરવા માટે તમારી ભૂમિકા પસંદ કરો",
+                role_donate: "ખોરાક દાન કરો",
+                role_donate_desc: "જરૂરિયાતમંદોને વધારાનો ખોરાક આપો.",
+                role_receive: "ખોરાક મેળવો",
+                role_receive_desc: "નજીકમાં ઉપલબ્ધ ખોરાક શોધો.",
+                donor_title: "ખોરાક દાન કરો",
+                lbl_food: "ખોરાકનું નામ",
+                ph_food: "દા.ત. વેજ બિરયાની",
+                lbl_type: "ખોરાકનો પ્રકાર",
+                opt_cooked: "રાંધેલું ભોજન",
+                opt_raw: "કાચી સામગ્રી",
+                opt_pkg: "પેકેજ્ડ",
+                opt_fruits: "ફળો અને શાકભાજી",
+                opt_grains: "અનાજ અને કઠોળ",
+                opt_dairy: "ડેરી ઉત્પાદનો",
+                opt_other: "અન્ય",
+                lbl_qty: "જથ્થો",
+                lbl_addr: "પિકઅપ સરનામું",
+                ph_addr: "પૂરું સરનામું...",
+                unit_kg: "કિલોગ્રામ",
+                unit_servings: "સર્વિંગ્સ",
+                unit_plates: "પ્લેટ્સ",
+                unit_liters: "લિટર",
+                unit_pieces: "ટુકડા",
+                btn_detect: "સ્થાન શોધો",
+                btn_submit: "દાન સબમિટ કરો",
+                rec_title: "નજીકનું ભોજન",
+                rec_find: "ખોરાક શોધો",
+                rec_loc_msg: "અમને તમારા સ્થાનની જરૂર છે.",
+                btn_directions: "દિશાઓ મેળવો",
+                qc_title: "ગુણવત્તા તપાસ",
+                qc_expiry: "સમાપ્તિ તારીખ",
+                qc_smell: "ખરાબ ગંધ આવે છે?",
+                btn_analyze: "ગુણવત્તા વિશ્લેષણ",
+                dest_title: "ગંતવ્ય પસંદ કરો",
+                success_title: "દાનનો દાવો કરવામાં આવ્યો!",
+                btn_home: "હોમ પર પાછા"
+            },
+            mr: {
+                app_title: "भूमी भोजन",
+                app_tagline: "अतिरिक्त अन्न वाटप, जीवनाचे पोषण.",
+                lbl_mobile: "मोबाईल नंबर",
+                ph_name: "तुमचे नाव",
+                btn_otp: "OTP मिळवा",
+                terms: "पुढे जाऊन, आपण आमच्या अटी मान्य करता.",
+                otp_title: "पडताळणी",
+                otp_desc: "तुमच्या नंबरवर पाठवलेला कोड टाका. ",
+                btn_verify: "आता पडताळणी करा",
+                welcome: "स्वागत आहे",
+                role_subtitle: "सुरू करण्यासाठी तुमची भूमिका निवडा",
+                role_donate: "अन्न दान करा",
+                role_donate_desc: "गरजूंना अतिरिक्त अन्न द्या.",
+                role_receive: "अन्न मिळवा",
+                role_receive_desc: "जवळपास उपलब्ध अन्न शोधा.",
+                donor_title: "अन्न दान करा",
+                lbl_food: "अन्नाचे नाव",
+                ph_food: "उदा. व्हेज बिर्याणी",
+                lbl_type: "अन्नाचा प्रकार",
+                opt_cooked: "शिजवलेले जेवण",
+                opt_raw: "कच्ची सामग्री",
+                opt_pkg: "पॅकेज केलेले",
+                opt_fruits: "फळे आणि भाज्या",
+                opt_grains: "धान्य आणि डाळी",
+                opt_dairy: "दुग्ध उत्पादने",
+                opt_other: "इतर",
+                lbl_qty: "प्रमाण",
+                lbl_addr: "पिकअप पत्ता",
+                ph_addr: "पूर्ण पत्ता...",
+                unit_kg: "किलोग्राम",
+                unit_servings: "सर्व्हिंग्स",
+                unit_plates: "प्लेट्स",
+                unit_liters: "लिटर",
+                unit_pieces: "तुकडे",
+                btn_detect: "स्थान शोधा",
+                btn_submit: "देणगी सबमिट करा",
+                rec_title: "जवळचे अन्न",
+                rec_find: "अन्न शोधा",
+                rec_loc_msg: "आम्हाला तुमचे स्थान हवे आहे.",
+                btn_directions: "दिशानिर्देश मिळवा",
+                qc_title: "गुणवत्ता तपासणी",
+                qc_expiry: "कालबाह्यता तारीख",
+                qc_smell: "दुर्गंधी येत आहे का?",
+                btn_analyze: "गुणवत्ता विश्लेषण",
+                dest_title: "गंतव्य निवडा",
+                success_title: "देणगीचा दावा केला!",
+                btn_home: "मुख्यपृष्ठावर परत"
+            },
+            pa: {
+                app_title: "ਭੂਮੀ ਭੋਜਨ",
+                app_tagline: "ਵਾਧੂ ਭੋਜਨ ਦੀ ਵੰਡ, ਜ਼ਿੰਦਗੀ ਦਾ ਪੋਸ਼ਣ.",
+                lbl_mobile: "ਮੋਬਾਈਲ ਨੰਬਰ",
+                ph_name: "ਤੁਹਾਡਾ ਨਾਮ",
+                btn_otp: "OTP ਪ੍ਰਾਪਤ ਕਰੋ",
+                terms: "ਜਾਰੀ ਰੱਖ ਕੇ, ਤੁਸੀਂ ਸਾਡੀਆਂ ਸ਼ਰਤਾਂ ਨੂੰ ਮੰਨਦੇ ਹੋ.",
+                otp_title: "ਪੁਸ਼ਟੀਕਰਨ",
+                otp_desc: "ਆਪਣੇ ਨੰਬਰ 'ਤੇ ਭੇਜਿਆ ਕੋਡ ਦਰਜ ਕਰੋ.",
+                btn_verify: "ਹੁਣੇ ਪੁਸ਼ਟੀ ਕਰੋ",
+                welcome: "ਜੀ ਆਇਆਂ ਨੂੰ",
+                role_subtitle: "ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਆਪਣੀ ਭੂਮਿਕਾ ਚੁਣੋ",
+                role_donate: "ਭੋਜਨ ਦਾਨ ਕਰੋ",
+                role_donate_desc: "ਲੋੜਵੰਦਾਂ ਨੂੰ ਵਾਧੂ ਭੋਜਨ ਦਿਓ.",
+                role_receive: "ਭੋਜਨ ਪ੍ਰਾਪਤ ਕਰੋ",
+                role_receive_desc: "ਨੇੜੇ ਉਪਲਬਧ ਭੋਜਨ ਲੱਭੋ.",
+                donor_title: "ਭੋਜਨ ਦਾਨ ਕਰੋ",
+                lbl_food: "ਭੋਜਨ ਦਾ ਨਾਮ",
+                ph_food: "ਜਿਵੇਂ ਵੈਜ ਬਿਰਯਾਨੀ",
+                lbl_type: "ਭੋਜਨ ਦੀ ਕਿਸਮ",
+                opt_cooked: "ਪਕਾਇਆ ਹੋਇਆ ਭੋਜਨ",
+                opt_raw: "ਕੱਚਾ ਸਮਾਨ",
+                opt_pkg: "ਪੈਕ ਕੀਤਾ ਹੋਇਆ",
+                opt_fruits: "ਫਲ ਅਤੇ ਸਬਜ਼ੀਆਂ",
+                opt_grains: "ਅਨਾਜ ਅਤੇ ਦਾਲਾਂ",
+                opt_dairy: "ਡੇਅਰੀ ਉਤਪਾਦ",
+                opt_other: "ਹੋਰ",
+                lbl_qty: "ਮਾਤਰਾ",
+                lbl_addr: "ਪਿਕਅਪ ਪਤਾ",
+                ph_addr: "ਪੂਰਾ ਪਤਾ...",
+                unit_kg: "ਕਿਲੋਗ੍ਰਾਮ",
+                unit_servings: "ਸਰਵਿੰਗਜ਼",
+                unit_plates: "ਪਲੇਟਾਂ",
+                unit_liters: "ਲੀਟਰ",
+                unit_pieces: "ਟੁਕੜੇ",
+                btn_detect: "ਟਿਕਾਣਾ ਲੱਭੋ",
+                btn_submit: "ਦਾਨ ਜਮ੍ਹਾਂ ਕਰੋ",
+                rec_title: "ਨੇੜਲਾ ਭੋਜਨ",
+                rec_find: "ਭੋਜਨ ਲੱਭੋ",
+                rec_loc_msg: "ਸਾਨੂੰ ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਦੀ ਲੋੜ ਹੈ.",
+                btn_directions: "ਦਿਸ਼ਾਵਾਂ ਪ੍ਰਾਪਤ ਕਰੋ",
+                qc_title: "ਗੁਣਵੱਤਾ ਜਾਂਚ",
+                qc_expiry: "ਮਿਆਦ ਪੁੱਗਣ ਦੀ ਤਾਰੀਖ",
+                qc_smell: "ਕੀ ਬਦਬੂ ਆ ਰਹੀ ਹੈ?",
+                btn_analyze: "ਗੁਣਵੱਤਾ ਦੀ ਜਾਂਚ ਕਰੋ",
+                dest_title: "ਮੰਜ਼ਿਲ ਚੁਣੋ",
+                success_title: "ਦਾਨ ਦਾ ਦਾਅਵਾ ਕੀਤਾ ਗਿਆ!",
+                btn_home: "ਘਰ ਵਾਪਸ ਜਾਓ"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function toggleLanguageMenu() {
+            const dd = document.getElementById('langDropdown');
+            dd.classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('langDropdown');
+            if (!dd.contains(e.target)) {
+                dd.classList.remove('open');
+            }
+        });
+
+        function setLanguage(lang) {
+            currentLang = lang;
+
+            // 1. Update Dropdown logic
+            document.getElementById('langDropdown').classList.remove('open');
+
+            // Update Selected State in Dropdown
+            document.querySelectorAll('.lang-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('onclick').includes(`'${lang}'`)) {
+                    opt.classList.add('selected');
+                    // Update main label
+                    const label = opt.innerHTML; // Get HTML including sub-span
+                    // Simplified label for the closed state - just the native name or English
+                    let simpleLabel = opt.innerText.split('(')[0].trim();
+                    // Add icon back
+                    document.getElementById('current-lang-label').innerHTML = `<i class="fas fa-globe"></i> ${simpleLabel}`;
+                }
+            });
+
+            // 2. Update Text Content with Bilingual Logic
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                const localText = I18N[lang][key];
+                const engText = I18N['en'][key];
+
+                if (localText) {
+                    if (lang === 'en') {
+                        el.innerText = localText;
+                    } else {
+                        // Bilingual Display: Native / English
+                        // Use small tag for English to create hierarchy
+                        if (localText !== engText) {
+                            el.innerHTML = `${localText} <span style="opacity: 0.7; font-size: 0.85em; font-weight: 400;">/ ${engText}</span>`;
+                        } else {
+                            el.innerText = localText;
+                        }
+                    }
+                }
+            });
+
+            // 3. Update Placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.dataset.i18nPlaceholder;
+                const localText = I18N[lang][key];
+                const engText = I18N['en'][key];
+
+                if (localText) {
+                    if (lang === 'en' || localText === engText) {
+                        el.placeholder = localText;
+                    } else {
+                        el.placeholder = `${localText} / ${engText}`;
+                    }
+                }
+            });
+        }
+
+        // --- ANIMATION LOGIC ---
+        // --- ANIMATION LOGIC ---
+        function triggerHeroLeaf() {
+            const leaf = document.getElementById('hero-leaf');
+            const targetEl = document.getElementById('input-name');
+
+            if (!targetEl) return;
+
+            // 1. Reset Leaf Position (Start from random top X)
+            const randomStartX = 10 + Math.random() * 80; // 10% to 90% view width
+            leaf.style.transition = 'none';
+            leaf.style.top = '-10vh';
+            leaf.style.left = `${randomStartX}vw`;
+            leaf.style.transform = 'translate(-50%, 0) rotate(0deg) scale(0.5)';
+            leaf.style.opacity = '1';
+            leaf.style.display = 'block';
+
+            // Force Reflow
+            void leaf.offsetWidth;
+
+            // 2. Calculate Destination (Top Right Corner of Input for decoration)
+            const rect = targetEl.getBoundingClientRect();
+            // Land on the top-right corner of the input
+            const destX = rect.right - 20;
+            const destY = rect.top - 15;
+
+            // 3. Animate with a "Flutter" feel using cubic-bezier for a slight overshoot/curve
+            leaf.style.transition = 'top 1.5s cubic-bezier(0.25, 1, 0.5, 1), left 1.5s ease-in-out, transform 1.5s ease-in-out, opacity 0.5s 1.2s';
+
+            leaf.style.top = `${destY}px`;
+            leaf.style.left = `${destX}px`;
+            // Land rotated and slightly larger
+            leaf.style.transform = `translate(-50%, -50%) rotate(${360 + 45}deg) scale(1.2)`;
+
+            // Auto fade out after landing if not handled elsewhere
+            // But navTo will handle strict cleanup
+        }
+
+        function handleLogin() {
+            triggerHeroLeaf();
+            setTimeout(sendOtp, 1500); // Wait for leaf to land
+        }
+
+        // --- GLOBAL LOGIC ---
+        // --- GLOBAL LOGIC ---
+        // CONNECTED TO SUPABASE BACKEND
+
+        // Initialize Supabase Client
+        let supabaseClient = null;
+        try {
+            const supabaseUrl = window.SUPABASE_CONFIG?.url || 'https://dvlkvhkimhdbdsciveon.supabase.co';
+            const supabaseKey = window.SUPABASE_CONFIG?.key || 'sb_publishable_KRsLacrGSpd008VXuZf20Q_RiouguCN';
+
+            if (typeof supabase !== 'undefined' && supabaseUrl && supabaseKey) {
+                supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+                console.log('[program.html] ✅ Supabase connected successfully');
+            } else {
+                console.warn('[program.html] ⚠️ Supabase not available, using localStorage fallback');
+            }
+        } catch (e) {
+            console.error('[program.html] ❌ Supabase initialization error:', e);
+        }
+
+        // Client-side cache for metadata not in database
+        const clientCache = {
+            donations: new Map()
+        };
+
+        // Food type mapping (frontend → Supabase)
+        function mapFoodType(frontendType) {
+            const mapping = {
+                'Cooked': 'cooked_meal',
+                'Raw': 'produce',
+                'Packaged': 'bakery',
+                'FruitsVegetables': 'produce',
+                'Grains': 'bakery',
+                'Dairy': 'dairy',
+                'Other': 'cooked_meal'
+            };
+            return mapping[frontendType] || 'cooked_meal';
+        }
+
+        // Food type unmapping (Supabase → frontend)
+        function unmapFoodType(backendType) {
+            const mapping = {
+                'cooked_meal': 'Cooked',
+                'produce': 'FruitsVegetables',
+                'bakery': 'Packaged',
+                'dairy': 'Dairy'
+            };
+            return mapping[backendType] || 'Other';
+        }
+
+        let currentUser = { name: '', mobile: '' };
+        let selectedDonation = null;
+        let currentQualityRating = '';
+
+        const base44 = {
+            entities: {
+                Donation: {
+                    async list() {
+                        try {
+                            // Try Supabase first
+                            if (supabaseClient) {
+                                const { data, error } = await supabaseClient
+                                    .from('food_entries')
+                                    .select('*')
+                                    .eq('status', 'available')
+                                    .order('created_at', { ascending: false });
+
+                                if (error) throw error;
+
+                                // Map Supabase fields to frontend format
+                                return (data || []).map(entry => {
+                                    const cached = clientCache.donations.get(entry.id) || {};
+                                    return {
+                                        id: entry.id,
+                                        food_name: entry.description || 'Food Item',
+                                        type: unmapFoodType(entry.food_type),
+                                        status: entry.status,
+                                        quantity: cached.quantity || entry.quantity || '10',
+                                        unit: cached.quantity_unit || entry.quantity_unit || 'Servings',
+                                        donor_name: cached.donor_name || currentUser.name || 'Donor',
+                                        lat: cached.latitude || entry.latitude || null,
+                                        lng: cached.longitude || entry.longitude || null,
+                                        address: cached.address || entry.address || 'Address not available',
+                                        timestamp: entry.created_at
+                                    };
+                                });
+                            }
+
+                            // FALLBACK: READ FROM LOCALSTORAGE
+                            const stored = localStorage.getItem('bhoomi_donations');
+                            return stored ? JSON.parse(stored) : [];
+                        } catch (e) {
+                            console.error('[program.html] Error fetching donations:', e);
+                            // Fallback to localStorage on error
+                            const stored = localStorage.getItem('bhoomi_donations');
+                            return stored ? JSON.parse(stored) : [];
+                        }
+                    },
+                    async create(d) {
+                        try {
+                            // Try Supabase first
+                            if (supabaseClient) {
+                                // Get current user (if authenticated)
+                                const { data: { user } } = await supabaseClient.auth.getUser();
+
+                                // Map frontend fields to Supabase schema
+                                const foodEntry = {
+                                    donor_id: user?.id || null, // Will be set by RLS if authenticated
+                                    description: d.food_name || '',
+                                    food_type: mapFoodType(d.type || 'Cooked'),
+                                    prepared_at: new Date().toISOString(),
+                                    storage_condition: 'room_temperature',
+                                    status: 'available'
+                                };
+
+                                const { data: entry, error } = await supabaseClient
+                                    .from('food_entries')
+                                    .insert(foodEntry)
+                                    .select()
+                                    .single();
+
+                                if (error) throw error;
+
+                                // Cache metadata not in database
+                                clientCache.donations.set(entry.id, {
+                                    donor_name: d.donor_name || currentUser.name,
+                                    donor_mobile: d.donor_mobile || currentUser.mobile,
+                                    quantity: d.quantity || '10',
+                                    quantity_unit: d.unit || 'Servings',
+                                    address: d.address || null,
+                                    latitude: d.lat || null,
+                                    longitude: d.lng || null
+                                });
+
+                                // Return in frontend format
+                                const cached = clientCache.donations.get(entry.id) || {};
+                                return {
+                                    id: entry.id,
+                                    food_name: entry.description,
+                                    type: unmapFoodType(entry.food_type),
+                                    status: entry.status,
+                                    quantity: cached.quantity || d.quantity,
+                                    unit: cached.quantity_unit || d.unit,
+                                    donor_name: cached.donor_name || d.donor_name,
+                                    lat: cached.latitude || d.lat,
+                                    lng: cached.longitude || d.lng,
+                                    address: cached.address || d.address,
+                                    timestamp: entry.created_at
+                                };
+                            }
+
+                            // FALLBACK: SAVE TO LOCALSTORAGE
+                            const current = await this.list();
+                            d.id = Date.now();
+                            d.timestamp = new Date().toISOString();
+                            current.push(d);
+                            localStorage.setItem('bhoomi_donations', JSON.stringify(current));
+                            return d;
+                        } catch (e) {
+                            console.error('[program.html] Error creating donation:', e);
+                            // Fallback to localStorage on error
+                            const current = await this.list();
+                            d.id = Date.now();
+                            d.timestamp = new Date().toISOString();
+                            current.push(d);
+                            localStorage.setItem('bhoomi_donations', JSON.stringify(current));
+                            return d;
+                        }
+                    }
+                },
+                Facility: {
+                    async list() {
+                        // Mock Facilities from server.js for standalone usage
+                        return [
+                            { id: 1, name: "Nirmal Hriday Orphanage", type: "orphanage", lat: 28.5200, lng: 77.2100 },
+                            { id: 101, name: "Bal Sahyog", type: "orphanage", lat: 28.6300, lng: 77.2200 },
+                            { id: 102, name: "Dream India Home", type: "orphanage", lat: 28.5800, lng: 77.2400 },
+                            { id: 2, name: "Sunset Old Age Home", type: "oldage_home", lat: 28.5300, lng: 77.2200 },
+                            { id: 201, name: "Vridh Ashram Delhi", type: "oldage_home", lat: 28.6500, lng: 77.1500 },
+                            { id: 202, name: "Second Innings", type: "oldage_home", lat: 28.5000, lng: 77.0800 },
+                            { id: 701, name: "Vedic Gurukulam", type: "gurukulam", lat: 28.7000, lng: 77.2500 },
+                            { id: 702, name: "Arya Gurukul", type: "gurukulam", lat: 28.6800, lng: 77.1200 },
+                            { id: 4, name: "Sai Annadashram", type: "annadashram", lat: 28.6200, lng: 77.2100 },
+                            { id: 5, name: "Govt Community Kitchen", type: "govt_canteen", lat: 28.6100, lng: 77.2000 },
+                            { id: 501, name: "Amma Canteen", type: "govt_canteen", lat: 28.5500, lng: 77.1900 },
+                            { id: 3, name: "City Biogas Plant", type: "biogas_factory", lat: 28.7200, lng: 77.1000 },
+                            { id: 6, name: "Eco Green Waste Plant", type: "biowaste_plant", lat: 28.7100, lng: 77.1100 },
+                            { id: 601, name: "Urban Composts Ltd", type: "biowaste_factory", lat: 28.7500, lng: 77.0500 }
+                        ];
+                    },
+                    async create(d) { /* No-op on client */ }
+                }
+            }
+        };
+
+        // SEED FACILITIES are now managed by server.js
+        let MY_LAT = 28.6139; let MY_LNG = 77.2090;
+
+        function navTo(pageId) {
+            // Cleanup Hero Leaf on Any Navigation
+            const leaf = document.getElementById('hero-leaf');
+            if (leaf) {
+                leaf.style.opacity = '0';
+                leaf.style.pointerEvents = 'none';
+                // Move it away after fade
+                setTimeout(() => {
+                    if (leaf.style.opacity === '0') leaf.style.top = '-200px';
+                }, 500);
+            }
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // OTP state
+        let otpCountdown = 0;
+        let otpCountdownInterval = null;
+
+        // OTP input handlers
+        function handleOtpInput(index, value) {
+            // Only allow numbers
+            value = value.replace(/[^0-9]/g, '');
+            if (value.length > 1) value = value.slice(0, 1);
+
+            const input = document.getElementById(`otp-${index}`);
+            input.value = value;
+
+            // Auto-focus next input
+            if (value && index < 5) {
+                document.getElementById(`otp-${index + 1}`).focus();
+            }
+
+            // Auto-verify when all 6 digits are entered
+            const allInputs = document.querySelectorAll('.otp-box');
+            const allFilled = Array.from(allInputs).every(inp => inp.value.length === 1);
+            if (allFilled) {
+                // Small delay for better UX
+                setTimeout(() => verifyOtp(), 300);
+            }
+        }
+
+        function handleOtpKeyDown(index, event) {
+            // Handle backspace
+            if (event.key === 'Backspace' && !event.target.value && index > 0) {
+                document.getElementById(`otp-${index - 1}`).focus();
+            }
+        }
+
+        async function sendOtp() {
+            const name = document.getElementById('input-name').value.trim();
+            const mobile = document.getElementById('input-mobile').value.trim();
+
+            if (!name) {
+                alert("Please enter your name.");
+                return;
+            }
+
+            // Validate Mobile Number: Must be exactly 10 digits, starting with 6-9
+            const mobileRegex = /^[6-9]\d{9}$/;
+            if (!mobileRegex.test(mobile)) {
+                alert("Please enter a valid 10-digit mobile number (starting with 6-9).");
+                return;
+            }
+
+            currentUser.name = name;
+            currentUser.mobile = mobile;
+
+            // Hide language switch after login
+            document.getElementById('lang-switch-container').style.display = 'none';
+
+            // Show loading
+            document.getElementById('globalLoader').style.display = 'flex';
+            document.getElementById('globalLoader').style.opacity = '0.9';
+
+            // Hide error message
+            const errorEl = document.getElementById('otp-error');
+            if (errorEl) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            }
+
+            try {
+                // Send OTP via Supabase Auth (uses Twilio)
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient.auth.signInWithOtp({
+                        phone: `+91${mobile}`,
+                        options: {
+                            channel: 'sms'
+                        }
+                    });
+
+                    if (error) {
+                        console.error('[program.html] OTP send error:', error);
+
+                        // Dev fallback: If SMS fails and we're in development, provide test OTP
+                        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                        if (isDev && (error.message?.includes('SMS') || error.message?.includes('Twilio') || error.message?.includes('provider'))) {
+                            // Generate a test OTP for development
+                            const testOtp = '123456'; // Standard test OTP
+                            console.warn('⚠️ SMS provider unavailable. Using dev fallback.');
+                            console.log('🔐 DEV MODE: Use this OTP code:', testOtp);
+                            console.log('📱 Phone:', `+91${mobile}`);
+
+                            // Store test OTP temporarily for verification
+                            sessionStorage.setItem('dev_otp', testOtp);
+                            sessionStorage.setItem('dev_otp_phone', `+91${mobile}`);
+                            sessionStorage.setItem('dev_otp_time', Date.now().toString());
+
+                            // Show dev message
+                            if (errorEl) {
+                                errorEl.style.display = 'block';
+                                errorEl.style.background = 'rgba(245, 158, 11, 0.1)';
+                                errorEl.style.color = '#f59e0b';
+                                errorEl.textContent = '⚠️ Dev Mode: Check console for test OTP code';
+                            }
+                        } else {
+                            // Real error - show to user
+                            if (errorEl) {
+                                errorEl.style.display = 'block';
+                                errorEl.textContent = error.message || 'Failed to send OTP. Please try again.';
+                            }
+                            document.getElementById('globalLoader').style.display = 'none';
+                            return;
+                        }
+                    } else {
+                        console.log('[program.html] ✅ OTP sent successfully via Supabase/Twilio');
+                        // Clear any dev OTP
+                        sessionStorage.removeItem('dev_otp');
+                        sessionStorage.removeItem('dev_otp_phone');
+                    }
+                } else {
+                    // Supabase not available - use dev fallback
+                    console.warn('[program.html] ⚠️ Supabase not available, using dev fallback');
+                    const testOtp = '123456';
+                    sessionStorage.setItem('dev_otp', testOtp);
+                    sessionStorage.setItem('dev_otp_phone', `+91${mobile}`);
+                    sessionStorage.setItem('dev_otp_time', Date.now().toString());
+
+                    if (errorEl) {
+                        errorEl.style.display = 'block';
+                        errorEl.style.background = 'rgba(245, 158, 11, 0.1)';
+                        errorEl.style.color = '#f59e0b';
+                        errorEl.textContent = '⚠️ Dev Mode: Use OTP code: 123456';
+                    }
+                }
+
+                // Clear OTP inputs
+                document.querySelectorAll('.otp-box').forEach(input => input.value = '');
+
+                // Navigate to OTP page
+                document.getElementById('globalLoader').style.display = 'none';
+                navTo('page-otp');
+
+                // Focus first OTP input
+                setTimeout(() => {
+                    document.getElementById('otp-0').focus();
+                }, 100);
+
+                // Start countdown timer
+                startOtpCountdown();
+
+            } catch (err) {
+                console.error('[program.html] Error sending OTP:', err);
+                if (errorEl) {
+                    errorEl.style.display = 'block';
+                    errorEl.textContent = 'An error occurred. Please try again.';
+                }
+                document.getElementById('globalLoader').style.display = 'none';
+            }
+        }
+
+        function startOtpCountdown() {
+            otpCountdown = 30;
+            const countdownEl = document.getElementById('otp-countdown');
+            const resendEl = document.getElementById('otp-resend');
+
+            if (resendEl) resendEl.style.display = 'block';
+
+            if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+
+            otpCountdownInterval = setInterval(() => {
+                otpCountdown--;
+                if (countdownEl) countdownEl.textContent = otpCountdown;
+
+                if (otpCountdown <= 0) {
+                    clearInterval(otpCountdownInterval);
+                    if (countdownEl) countdownEl.textContent = '0';
+                }
+            }, 1000);
+        }
+
+        function resendOtp() {
+            if (otpCountdown > 0) return;
+            sendOtp();
+        }
+
+        async function verifyOtp() {
+            const inputs = document.querySelectorAll('.otp-box');
+            let otp = '';
+            inputs.forEach(i => otp += i.value);
+
+            if (otp.length !== 6) {
+                const errorEl = document.getElementById('otp-error');
+                if (errorEl) {
+                    errorEl.style.display = 'block';
+                    errorEl.textContent = 'Please enter the complete 6-digit OTP.';
+                }
+                return;
+            }
+
+            // Hide error
+            const errorEl = document.getElementById('otp-error');
+            if (errorEl) errorEl.style.display = 'none';
+
+            // Show loading
+            const verifyBtn = document.getElementById('btn-verify-otp');
+            const originalText = verifyBtn.innerHTML;
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+
+            try {
+                // Check if we're using dev fallback OTP
+                const devOtp = sessionStorage.getItem('dev_otp');
+                const devOtpPhone = sessionStorage.getItem('dev_otp_phone');
+                const devOtpTime = parseInt(sessionStorage.getItem('dev_otp_time') || '0');
+                const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+                // If using dev fallback, verify locally
+                if (isDev && devOtp && devOtpPhone === `+91${currentUser.mobile}` && otp === devOtp) {
+                    // Check if OTP is not expired (5 minutes)
+                    if (Date.now() - devOtpTime > 5 * 60 * 1000) {
+                        if (errorEl) {
+                            errorEl.style.display = 'block';
+                            errorEl.textContent = 'OTP expired. Please request a new one.';
+                        }
+                        verifyBtn.disabled = false;
+                        verifyBtn.innerHTML = originalText;
+                        return;
+                    }
+
+                    console.log('✅ Dev OTP verified successfully');
+
+                    // Create a mock session for dev mode
+                    const mockSession = {
+                        user: {
+                            id: `dev-${Date.now()}`,
+                            phone: `+91${currentUser.mobile}`,
+                            created_at: new Date().toISOString()
+                        },
+                        access_token: 'dev-token',
+                        refresh_token: 'dev-refresh'
+                    };
+
+                    // Store session data
+                    localStorage.setItem('supabase_session', JSON.stringify(mockSession));
+
+                    // Create or update user profile in Supabase
+                    if (supabaseClient) {
+                        try {
+                            const { data: { user } } = await supabaseClient.auth.getUser();
+                            if (user) {
+                                // User exists, update profile
+                                await supabaseClient
+                                    .from('profiles')
+                                    .upsert({
+                                        id: user.id,
+                                        display_name: currentUser.name,
+                                        phone_number: `+91${currentUser.mobile}`
+                                    }, { onConflict: 'id' });
+                            }
+                        } catch (profileError) {
+                            console.error('[program.html] Error creating/updating profile (dev mode):', profileError);
+                            // Continue even if profile update fails
+                        }
+                    }
+
+                    // Store user session
+                    localStorage.setItem('userMobile', currentUser.mobile);
+                    localStorage.setItem('userName', currentUser.name);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('authMethod', 'dev-fallback');
+
+                    // Clear dev OTP
+                    sessionStorage.removeItem('dev_otp');
+                    sessionStorage.removeItem('dev_otp_phone');
+                    sessionStorage.removeItem('dev_otp_time');
+
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = originalText;
+                    navTo('page-roles');
+                    document.getElementById('user-display').innerText = currentUser.name;
+                    return;
+                }
+
+                // Normal Supabase OTP verification
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient.auth.verifyOtp({
+                        phone: `+91${currentUser.mobile}`,
+                        token: otp,
+                        type: 'sms'
+                    });
+
+                    if (error) {
+                        console.error('[program.html] OTP verification error:', error);
+                        if (errorEl) {
+                            errorEl.style.display = 'block';
+                            errorEl.textContent = error.message || 'Invalid OTP. Please try again.';
+                        }
+                        verifyBtn.disabled = false;
+                        verifyBtn.innerHTML = originalText;
+                        return;
+                    }
+
+                    console.log('[program.html] ✅ OTP verified successfully', data);
+
+                    // Store Supabase session data
+                    if (data.session) {
+                        localStorage.setItem('supabase_session', JSON.stringify({
+                            access_token: data.session.access_token,
+                            refresh_token: data.session.refresh_token,
+                            expires_at: data.session.expires_at,
+                            user: {
+                                id: data.session.user.id,
+                                phone: data.session.user.phone
+                            }
+                        }));
+                    }
+
+                    // Create or update user profile in Supabase
+                    if (data.user) {
+                        try {
+                            await supabaseClient
+                                .from('profiles')
+                                .upsert({
+                                    id: data.user.id,
+                                    display_name: currentUser.name,
+                                    phone_number: `+91${currentUser.mobile}`
+                                }, { onConflict: 'id' });
+                            console.log('[program.html] ✅ Profile created/updated');
+                        } catch (profileError) {
+                            console.error('[program.html] Error creating/updating profile:', profileError);
+                            // Continue even if profile update fails
+                        }
+                    }
+                }
+
+                // Store user session
+                localStorage.setItem('userMobile', currentUser.mobile);
+                localStorage.setItem('userName', currentUser.name);
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('authMethod', 'supabase');
+
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = originalText;
+                navTo('page-roles');
+                document.getElementById('user-display').innerText = currentUser.name;
+
+            } catch (err) {
+                console.error('[program.html] Verification error:', err);
+                if (errorEl) {
+                    errorEl.style.display = 'block';
+                    errorEl.textContent = 'Verification failed. Please try again.';
+                }
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = originalText;
+            }
+        }
+
+        // --- VOLUNTEER SECURITY LOGIC ---
+        // Note: sendVolunteerOtp() and verifyVolunteerOtp() are defined above with Supabase integration
+        // These old mock functions have been replaced
+
+        function loadReceiverDashboard() { navTo('page-receiver'); document.getElementById('init-receiver-view').style.display = 'block'; document.getElementById('donation-feed').style.display = 'none'; }
+
+        function detectLocation() {
+            document.getElementById('donor-address').value = "Detected: 28.6, 77.2";
+            document.getElementById('donor-address').dataset.lat = 28.6;
+            document.getElementById('donor-address').dataset.lng = 77.2;
+        }
+
+        async function submitDonation() {
+            const qty = document.getElementById('donor-qty').value || 1;
+            const unit = document.getElementById('donor-unit').value || 'Servings';
+
+            await base44.entities.Donation.create({
+                food_name: document.getElementById('donor-food').value,
+                quantity: qty,
+                unit: unit,
+                type: document.getElementById('donor-type').value,
+                status: 'available',
+                donor_name: currentUser.name,
+                lat: 28.6, lng: 77.2
+            });
+            alert('Submitted');
+            navTo('page-roles');
+        }
+
+        async function detectReceiverLocation() {
+            document.getElementById('init-receiver-view').style.display = 'none';
+            document.getElementById('donation-feed').style.display = 'block';
+            fetchAndShowDonations();
+        }
+
+        async function fetchAndShowDonations() {
+            const feed = document.getElementById('donation-feed');
+            const data = await base44.entities.Donation.list();
+            const avail = data.filter(d => d.status === 'available');
+
+            feed.innerHTML = '';
+            if (avail.length === 0) {
+                feed.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>No donations available nearby yet.</p>
+                        <p style="font-size: 0.8rem;">Be the first to donate!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            avail.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'glass-card';
+                el.style.cursor = 'pointer';
+                el.style.display = 'flex';
+                el.style.flexDirection = 'column';
+                el.style.gap = '8px';
+
+                // Enhanced Card Display
+                el.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">${d.food_name}</h3>
+                        <span style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 4px 8px; border-radius: 12px; font-weight: 600;">
+                            ${d.type || 'Food'}
+                        </span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.9rem;">
+                        <i class="fas fa-user-circle"></i>
+                        <span>${d.donor_name}</span>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 4px;">
+                        <span style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; color: var(--text-secondary);">
+                            <i class="fas fa-weight-hanging" style="color: var(--primary);"></i>
+                            ${d.quantity} ${d.unit}
+                        </span>
+                    </div>
+                `;
+
+                el.onclick = () => {
+                    selectedDonation = d;
+                    document.getElementById('detail-title').innerText = d.food_name;
+                    document.getElementById('detail-subtitle').innerHTML = `Donated by <b>${d.donor_name}</b> • ${d.quantity} ${d.unit} (${d.type || 'N/A'})`;
+
+                    // Show Address or Coordinates
+                    const addr = d.address || `Coordinates: ${d.lat}, ${d.lng}`;
+                    document.getElementById('detail-address').innerText = addr;
+
+                    navTo('page-detail');
+                }
+                feed.appendChild(el);
+            });
+        }
+
+        async function runQualityCheck() {
+            const btn = document.getElementById('btn-qc');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "<i class='fas fa-spinner fa-spin'></i> Analyzing...";
+
+            // 1. Gather Inputs
+            const isSmelly = document.getElementById('qc-smell').checked;
+            const hours = parseInt(document.getElementById('qc-hours').value) || 0;
+            const state = document.getElementById('qc-state').value;
+            const category = document.getElementById('qc-category').value;
+
+            // 2. Calculate Score (Updated Algorithm)
+            let score = 100;
+
+            if (state === 'packaged') {
+                // Packaged Logic
+                const val = document.getElementById('qc-expiry').value;
+                if (!val) { alert("Select Expiry"); btn.innerHTML = originalText; return; }
+                const exp = new Date(val);
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                score = (exp < today) ? 0 : 100;
+            } else {
+                // Time-Based Deductions
+                if (hours > 24) {
+                    score = 0; // Worst quality (> 1 day = 0 marks)
+                } else if (hours > 6) {
+                    score -= 60; // Huge penalty for > 6 hours
+                } else if (hours >= 2) {
+                    score -= 15; // Moderate penalty for 2-5 hours
+                }
+            }
+
+            // Other Factors
+            if (state === 'overcooked') score -= 20;
+            if (category === 'fried' && hours > 2) score -= 10;
+
+            // Critical Failures
+            if (isSmelly) score = 0;
+            if (score < 0) score = 0;
+
+            // Determine Rating (Threshold raised to 75)
+            const rating = score >= 75 ? 'good' : 'bad';
+
+            setTimeout(() => {
+                // 3. Display Score with Animation
+                let scoreEl = document.getElementById('qc-score-display');
+                if (!scoreEl) {
+                    scoreEl = document.createElement('div');
+                    scoreEl.id = 'qc-score-display';
+                    scoreEl.style.marginTop = '16px';
+                    scoreEl.style.padding = '16px';
+                    scoreEl.style.borderRadius = '16px';
+                    scoreEl.style.background = 'rgba(255,255,255,0.5)';
+                    scoreEl.style.fontSize = '1.8rem';
+                    scoreEl.style.fontWeight = '800';
+                    scoreEl.style.textAlign = 'center';
+                    scoreEl.style.transition = 'all 0.3s';
+                    document.getElementById('quality-form').appendChild(scoreEl);
+                }
+
+                // Reset Score Display
+                scoreEl.innerHTML = `Calculating...`;
+                scoreEl.style.color = 'var(--text-main)';
+
+                let current = 0;
+                const interval = setInterval(() => {
+                    if (current >= score) {
+                        clearInterval(interval);
+                        // Final Score Display
+                        let color = score >= 75 ? '#10b981' : (score >= 40 ? '#f59e0b' : '#ef4444');
+                        scoreEl.innerHTML = `Score: <span style="font-size:2.2rem; color:${color}">${score}%</span>`;
+
+                        // Proceed after showing score
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            currentQualityRating = rating;
+                            showFacilities(rating);
+                        }, 1500);
+                    } else {
+                        current += 2;
+                        if (current > score) current = score;
+                        // Animate Color scale
+                        let color = current < 40 ? '#ef4444' : (current < 75 ? '#f59e0b' : '#10b981');
+                        scoreEl.style.color = color;
+                        scoreEl.innerText = `${current}%`;
+                    }
+                }, 20);
+
+            }, 1000);
+        }
+
+        async function showFacilities(rating) {
+            navTo('page-delivery');
+            const list = document.getElementById('facility-list');
+            const msg = document.getElementById('delivery-msg');
+            const data = await base44.entities.Facility.list();
+            list.innerHTML = '';
+
+            // Filter Logic
+            let allowedTypes = [];
+            if (rating === 'good') {
+                allowedTypes = ['orphanage', 'oldage_home', 'annadashram', 'govt_canteen', 'gurukulam'];
+                msg.innerText = "Food quality is GOOD. Select a shelter, gurukulam, or canteen:";
+                msg.style.color = "var(--primary)";
+            } else {
+                allowedTypes = ['biogas_factory', 'biowaste_plant', 'biowaste_factory'];
+                msg.innerText = "Food quality is NOT suitable for consumption. Redirecting to waste management:";
+                msg.style.color = "var(--danger)";
+            }
+
+            const filtered = data.filter(f => allowedTypes.includes(f.type));
+
+            if (filtered.length === 0) {
+                list.innerHTML = "<p>No suitable facilities found nearby.</p>";
+                return;
+            }
+
+            filtered.forEach(f => {
+                const el = document.createElement('div');
+                el.className = 'glass-card role-card';
+                const typeName = f.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+                el.innerHTML = `
+                    <div style="width: 40px; height: 40px; background: rgba(5, 150, 105, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-building" style="color: var(--primary);"></i>
+                    </div>
+                    <div style="flex:1">
+                        <h4 style="margin:0">${f.name}</h4>
+                        <p style="font-size:0.8rem; opacity:0.7">${typeName}</p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:4px; min-width: 100px;">
+                        <button class="btn btn-secondary" style="width: 100%; padding: 6px 12px; font-size: 0.75rem;" onclick="openDirections(${f.lat}, ${f.lng})">
+                            <i class="fas fa-directions"></i> Direction
+                        </button>
+                        <button class="btn btn-primary" style="width: 100%; padding: 6px 12px; font-size: 0.75rem;" onclick="claimDonation('${f.name}', '${f.type}')">
+                            <i class="fas fa-check"></i> Deliver
+                        </button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function openDirections(lat, lng) {
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+        }
+
+        async function claimDonation(facilityName, facilityType) {
+            // Calculate Value
+            // Retrieve qty/unit from stored selectedDonation or fallback (if user missed capturing it, default to generous 10 servings)
+            let qty = 10;
+            let unit = 'Servings';
+
+            // Try to find if we stored it in the donation object logic (which we updated in submitDonation)
+            // But here we are in 'selectedDonation' which comes from the feed. The feed data comes from 'base44.entities.Donation'.
+            if (selectedDonation) {
+                qty = parseInt(selectedDonation.quantity) || 10;
+                unit = selectedDonation.unit || 'Servings';
+            }
+
+            // Update donation status in Supabase
+            if (supabaseClient && selectedDonation && selectedDonation.id) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('food_entries')
+                        .update({
+                            status: 'assigned' // Frontend uses 'claimed', Supabase uses 'assigned'
+                        })
+                        .eq('id', selectedDonation.id);
+
+                    if (error) {
+                        console.error('[program.html] Error updating donation status:', error);
+                    } else {
+                        console.log('[program.html] ✅ Donation status updated to assigned');
+                    }
+                } catch (e) {
+                    console.error('[program.html] Error updating donation:', e);
+                }
+            }
+
+            let rate = 0;
+            // Standard Pricing Logic
+            if (unit === 'Plates') rate = 45;
+            else if (unit === 'kg') rate = 8;
+            else if (unit === 'Liters') rate = 20;
+            else if (unit === 'Servings') rate = 5;
+            else if (unit === 'Pieces') rate = 5;
+
+            // Govt Canteen Override (Charge up to 8 rupees)
+            if (facilityType === 'govt_canteen') {
+                rate = 8;
+            }
+
+            const totalValue = qty * rate;
+
+            navTo('page-success');
+            document.getElementById('success-msg').innerHTML = `
+                <div style="margin-bottom:16px">Food successfully redirected to<br><b>${facilityName}</b></div>
+                <div class="glass-card" style="background:linear-gradient(135deg, #10b981, #059669); color:white; padding:16px; margin-bottom:16px;">
+                    <div style="font-size:0.9rem; opacity:0.9">Total Value Generated</div>
+                    <div style="font-size:2.5rem; font-weight:800; margin: 4px 0;">₹${totalValue}</div>
+                    <div style="font-size:0.8rem; background:rgba(0,0,0,0.1); padding:4px 8px; border-radius:12px; display:inline-block;">Rate: ₹${rate}/${unit} | Qty: ${qty}</div>
+                </div>
+                <div class="glass-card" style="margin-bottom:10px;">
+                    <h4 style="margin-bottom:12px; font-size:1rem;">Select Payment Mode</h4>
+                    <div style="display:flex; gap:12px;">
+                        <button class="btn btn-secondary pay-opt" onclick="selectPayment(this, 'cash')" style="flex:1; border:1px solid #ddd;"><i class="fas fa-money-bill-wave" style="color:#10b981;"></i> Cash</button>
+                        <button class="btn btn-secondary pay-opt" onclick="selectPayment(this, 'online')" style="flex:1; border:1px solid #ddd;"><i class="fas fa-qrcode" style="color:#3b82f6;"></i> Online</button>
+                    </div>
+                </div>
+            `;
+
+            // Loop Back Logic
+            const successContainer = document.querySelector('#page-success > div');
+            if (!document.getElementById('btn-loop-vol')) {
+                const btn = document.createElement('button');
+                btn.id = 'btn-loop-vol';
+                btn.className = 'btn btn-primary';
+                btn.style.marginTop = '20px';
+                btn.innerHTML = `<i class="fas fa-sync"></i> Continue Volunteering`;
+                btn.onclick = () => loadReceiverDashboard();
+                successContainer.appendChild(btn);
+            }
+        }
+
+        function openGoogleMaps() { window.open('https://maps.google.com'); }
+
+        function selectPayment(btn, mode) {
+            document.querySelectorAll('.pay-opt').forEach(b => {
+                b.style.background = 'rgba(255,255,255,0.8)';
+                b.style.borderColor = '#ddd';
+                b.style.color = '#333';
+            });
+            btn.style.background = mode === 'cash' ? '#ecfdf5' : '#eff6ff';
+            btn.style.borderColor = mode === 'cash' ? '#10b981' : '#3b82f6';
+            btn.style.color = 'var(--text-main)';
+
+            const container = document.getElementById('payment-content-area');
+            if (!container) {
+                const div = document.createElement('div');
+                div.id = 'payment-content-area';
+                div.style.marginTop = '16px';
+                document.getElementById('success-msg').appendChild(div);
+                // Scroll to bottom
+                setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+            } else {
+                container.innerHTML = '';
+            }
+
+            if (mode === 'cash') showCashInput();
+            else showQrInput();
+        }
+
+        function showCashInput() {
+            const area = document.getElementById('payment-content-area');
+            area.innerHTML = `
+                <div class="glass-card" style="animation: slideUpFade 0.3s forwards;">
+                    <h4 style="margin-bottom:12px;">Cash Denominations</h4>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:16px;">
+                        ${[500, 200, 100, 50, 20, 10, 5, 2, 1].map(amt => `
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:600; min-width:40px;">₹${amt}</span>
+                                <input type="number" class="denom-input" data-val="${amt}" placeholder="0" style="width:100%; padding:4px 8px; border-radius:8px; border:1px solid #ddd;">
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:12px;">
+                        <span>Total:</span>
+                        <span id="cash-total-display">₹0</span>
+                    </div>
+                    <button class="btn btn-primary" onclick="processPayment('cash')">Confirm Cash Received</button>
+                </div>
+            `;
+
+            // Add listener for total calculation
+            area.querySelectorAll('.denom-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    let total = 0;
+                    area.querySelectorAll('.denom-input').forEach(inp => {
+                        const val = parseInt(inp.value) || 0;
+                        const mul = parseInt(inp.dataset.val);
+                        total += val * mul;
+                    });
+                    document.getElementById('cash-total-display').innerText = `₹${total}`;
+                });
+            });
+        }
+
+        function showQrInput() {
+            const area = document.getElementById('payment-content-area');
+            area.innerHTML = `
+                <div class="glass-card" style="text-align:center; animation: slideUpFade 0.3s forwards;">
+                    <h4 style="margin-bottom:12px;">Scan & Pay</h4>
+                    <div style="background:white; padding:12px; border-radius:12px; display:inline-block; margin-bottom:16px;">
+                        <img src="./qr-code.jpg" style="width:180px; height:180px; object-fit:contain;" alt="Payment QR">
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; text-align:left; font-size:0.85rem; margin-bottom:4px;">Enter Amount Paid</label>
+                        <input type="number" id="online-amt" placeholder="Amount (₹)" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #ddd;">
+                    </div>
+                    <button class="btn btn-primary" style="background:#3b82f6;" onclick="processPayment('online')">Verify Payment</button>
+                </div>
+            `;
+        }
+
+        function processPayment(type) {
+            // Trigger Celebration
+            const area = document.getElementById('payment-content-area');
+            area.innerHTML = `
+                <div style="text-align:center; padding:24px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                    <i class="fas fa-check-circle" style="font-size:4rem; color:${type === 'cash' ? '#10b981' : '#3b82f6'}; margin-bottom:16px; display:block;"></i>
+                    <h2 style="color:var(--text-main);">Payment Verified!</h2>
+                    <p style="color:var(--text-secondary);">Transaction Successful</p>
+                </div>
+            `;
+
+            // Confetti Effect
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#ef4444', '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'];
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('i');
+                c.className = 'fas fa-square'; // simple shape
+                c.style.position = 'fixed';
+                c.style.left = '50%';
+                c.style.top = '50%';
+                c.style.width = '10px';
+                c.style.height = '10px';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.zIndex = '9999';
+                c.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(c);
+
+                // Animate out
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 10 + Math.random() * 20;
+                const tx = Math.cos(angle) * velocity * 20; // distance
+                const ty = Math.sin(angle) * velocity * 20;
+
+                c.animate([
+                    { transform: `translate(-50%, -50%) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 500,
+                    easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                    fill: 'forwards'
+                });
+
+                setTimeout(() => c.remove(), 1500);
+            }
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('globalLoader').style.display = 'none';
+                document.getElementById('lang-switch-container').style.display = 'flex';
+                createFallingLeaves();
+            }, 1000);
+        }
+
+        // --- VOLUNTEER DASHBOARD FUNCTIONS ---
+        let currentVolTab = 'available';
+        let currentVolDonation = null;
+        let volunteerDonations = [];
+
+        async function loadVolunteerDashboard() {
+            try {
+                // Initialize Supabase client if not already done
+                if (!window.supabase) {
+                    window.supabase = supabase.createClient(
+                        window.SUPABASE_CONFIG.url,
+                        window.SUPABASE_CONFIG.key
+                    );
+                }
+
+                // Load all donations
+                const { data, error } = await window.supabase
+                    .from('donations')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                volunteerDonations = data || [];
+                updateVolunteerStats();
+                renderVolunteerDonations();
+            } catch (error) {
+                console.error('Error loading volunteer dashboard:', error);
+                // Fallback to mock data for demo
+                volunteerDonations = [
+                    {
+                        id: 1,
+                        food_name: 'Veg Biryani',
+                        food_type: 'Cooked',
+                        quantity: 50,
+                        unit: 'Servings',
+                        pickup_address: '123 Main St, City',
+                        status: 'pending',
+                        created_at: new Date().toISOString()
+                    }
+                ];
+                updateVolunteerStats();
+                renderVolunteerDonations();
+            }
+        }
+
+        function updateVolunteerStats() {
+            const available = volunteerDonations.filter(d => d.status === 'pending').length;
+            const claimed = volunteerDonations.filter(d => d.status === 'claimed' || d.status === 'quality_checked').length;
+            const completed = volunteerDonations.filter(d => d.status === 'delivered').length;
+
+            document.getElementById('vol-stat-available').textContent = available;
+            document.getElementById('vol-stat-claimed').textContent = claimed;
+            document.getElementById('vol-stat-completed').textContent = completed;
+        }
+
+        function switchVolTab(tab) {
+            currentVolTab = tab;
+
+            // Update tab styles
+            document.querySelectorAll('.vol-tab').forEach(btn => {
+                if (btn.id === `tab-${tab}`) {
+                    btn.style.background = 'var(--primary)';
+                    btn.style.color = 'white';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                }
+            });
+
+            renderVolunteerDonations();
+        }
+
+        function renderVolunteerDonations() {
+            const container = document.getElementById('vol-donations-list');
+            let donations = [];
+
+            if (currentVolTab === 'available') {
+                donations = volunteerDonations.filter(d => d.status === 'pending');
+            } else {
+                donations = volunteerDonations.filter(d =>
+                    d.status === 'claimed' || d.status === 'quality_checked' || d.status === 'delivered'
+                );
+            }
+
+            if (donations.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.3;"></i>
+                        <p>No ${currentVolTab} donations</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = donations.map(donation => {
+                const timeAgo = formatTimeAgo(donation.created_at);
+                const statusBadge = getStatusBadge(donation.status);
+
+                return `
+                    <div class="glass-card" style="margin-bottom: 16px; animation: slideUpFade 0.3s forwards;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                            <div>
+                                <h3 style="margin: 0 0 4px 0; font-size: 1.1rem;">${donation.food_name}</h3>
+                                <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">${donation.quantity} ${donation.unit} • ${donation.food_type}</p>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        
+                        <div style="background: rgba(0,0,0,0.02); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
+                            <div style="display: flex; align-items: start; gap: 8px;">
+                                <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-top: 2px;"></i>
+                                <p style="margin: 0; font-size: 0.9rem;">${donation.pickup_address}</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                            <span><i class="fas fa-clock"></i> ${timeAgo}</span>
+                        </div>
+
+                        ${getVolunteerActions(donation)}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                pending: '<span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Available</span>',
+                claimed: '<span style="background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Claimed</span>',
+                quality_checked: '<span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">QC Done</span>',
+                delivered: '<span style="background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Delivered</span>'
+            };
+            return badges[status] || '';
+        }
+
+        function getVolunteerActions(donation) {
+            if (donation.status === 'pending') {
+                return `
+                    <button class="btn btn-primary" onclick="claimDonation(${donation.id})" style="width: 100%;">
+                        <i class="fas fa-hand-paper"></i> Claim Donation
+                    </button>
+                `;
+            } else if (donation.status === 'claimed') {
+                return `
+                    <button class="btn btn-primary" onclick="openQCModal(${donation.id})" style="width: 100%;">
+                        <i class="fas fa-clipboard-check"></i> Perform Quality Check
+                    </button>
+                `;
+            } else if (donation.status === 'quality_checked') {
+                return `
+                    <button class="btn btn-primary" onclick="completeDelivery(${donation.id})" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-check-circle"></i> Mark as Delivered
+                    </button>
+                `;
+            } else if (donation.status === 'delivered') {
+                return `
+                    <div style="text-align: center; color: var(--primary); font-weight: 600;">
+                        <i class="fas fa-check-circle"></i> Completed
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        async function claimDonation(donationId) {
+            try {
+                if (window.supabase) {
+                    const { error } = await window.supabase
+                        .from('donations')
+                        .update({ status: 'claimed' })
+                        .eq('id', donationId);
+
+                    if (error) throw error;
+                }
+
+                // Update local state
+                const donation = volunteerDonations.find(d => d.id === donationId);
+                if (donation) {
+                    donation.status = 'claimed';
+                }
+
+                updateVolunteerStats();
+                renderVolunteerDonations();
+
+                // Show success message
+                alert('Donation claimed successfully! Please proceed to pickup location.');
+            } catch (error) {
+                console.error('Error claiming donation:', error);
+                alert('Failed to claim donation. Please try again.');
+            }
+        }
+
+        function openQCModal(donationId) {
+            currentVolDonation = volunteerDonations.find(d => d.id === donationId);
+            if (!currentVolDonation) return;
+
+            const modal = document.getElementById('vol-qc-modal');
+            const content = document.getElementById('vol-qc-content');
+
+            content.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Food Quality</label>
+                    <select id="qc-quality" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);">
+                        <option value="excellent">Excellent</option>
+                        <option value="good">Good</option>
+                        <option value="fair">Fair</option>
+                        <option value="poor">Poor</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Temperature</label>
+                    <select id="qc-temp" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);">
+                        <option value="hot">Hot</option>
+                        <option value="warm">Warm</option>
+                        <option value="cold">Cold</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Packaging</label>
+                    <select id="qc-packaging" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);">
+                        <option value="sealed">Sealed</option>
+                        <option value="covered">Covered</option>
+                        <option value="open">Open</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="qc-smell-check" style="width: 20px; height: 20px;">
+                        <span>Any bad smell detected?</span>
+                    </label>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Notes</label>
+                    <textarea id="qc-notes" rows="3" placeholder="Any additional observations..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); font-family: inherit;"></textarea>
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function closeQCModal() {
+            document.getElementById('vol-qc-modal').style.display = 'none';
+            currentVolDonation = null;
+        }
+
+        async function submitQualityCheck() {
+            if (!currentVolDonation) return;
+
+            const quality = document.getElementById('qc-quality').value;
+            const temp = document.getElementById('qc-temp').value;
+            const packaging = document.getElementById('qc-packaging').value;
+            const badSmell = document.getElementById('qc-smell-check').checked;
+            const notes = document.getElementById('qc-notes').value;
+
+            // Check if food is safe
+            if (quality === 'poor' || badSmell) {
+                if (!confirm('Quality check indicates potential issues. Mark as unsafe?')) {
+                    return;
+                }
+            }
+
+            try {
+                if (window.supabase) {
+                    const { error } = await window.supabase
+                        .from('donations')
+                        .update({
+                            status: 'quality_checked',
+                            quality_rating: quality,
+                            qc_notes: notes
+                        })
+                        .eq('id', currentVolDonation.id);
+
+                    if (error) throw error;
+                }
+
+                // Update local state
+                currentVolDonation.status = 'quality_checked';
+                currentVolDonation.quality_rating = quality;
+
+                closeQCModal();
+                updateVolunteerStats();
+                renderVolunteerDonations();
+
+                alert('Quality check completed successfully!');
+            } catch (error) {
+                console.error('Error submitting quality check:', error);
+                alert('Failed to submit quality check. Please try again.');
+            }
+        }
+
+        async function completeDelivery(donationId) {
+            if (!confirm('Mark this donation as delivered?')) return;
+
+            try {
+                if (window.supabase) {
+                    const { error } = await window.supabase
+                        .from('donations')
+                        .update({ status: 'delivered' })
+                        .eq('id', donationId);
+
+                    if (error) throw error;
+                }
+
+                // Update local state
+                const donation = volunteerDonations.find(d => d.id === donationId);
+                if (donation) {
+                    donation.status = 'delivered';
+                }
+
+                updateVolunteerStats();
+                renderVolunteerDonations();
+
+                // Show celebration
+                createConfetti();
+                alert('🎉 Delivery completed! Thank you for your service!');
+            } catch (error) {
+                console.error('Error completing delivery:', error);
+                alert('Failed to complete delivery. Please try again.');
+            }
+        }
+
+        function formatTimeAgo(timestamp) {
+            const now = new Date();
+            const time = new Date(timestamp);
+            const diff = Math.floor((now - time) / 1000); // seconds
+
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return `${Math.floor(diff / 86400)}d ago`;
+        }
+
+        // Navigation helper function
+        function navTo(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            // Show target page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+
+                // Load volunteer dashboard if navigating to it
+                if (pageId === 'page-volunteer-dashboard') {
+                    loadVolunteerDashboard();
+                }
+            }
+        }
+
+        // Volunteer OTP Functions - Real Supabase/Twilio Integration
+        async function sendVolunteerOtp() {
+            const mobile = document.getElementById('vol-mobile').value;
+            if (!mobile || mobile.length !== 10) {
+                alert('Please enter a valid 10-digit mobile number');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('globalLoader').style.display = 'flex';
+
+            try {
+                // Initialize Supabase client if not already done
+                if (!window.supabase) {
+                    window.supabase = supabase.createClient(
+                        window.SUPABASE_CONFIG.url,
+                        window.SUPABASE_CONFIG.key
+                    );
+                }
+
+                // Store volunteer mobile for verification
+                sessionStorage.setItem('volunteer_mobile', mobile);
+
+                // Send OTP via Supabase Auth (Twilio)
+                if (window.supabase) {
+                    const { data, error } = await window.supabase.auth.signInWithOtp({
+                        phone: `+91${mobile}`
+                    });
+
+                    if (error) {
+                        console.error('[Volunteer OTP] Send error:', error);
+
+                        // Dev fallback: If SMS fails in development
+                        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                        if (isDev && (error.message?.includes('SMS') || error.message?.includes('Twilio') || error.message?.includes('provider'))) {
+                            const testOtp = '1234';
+                            console.warn('⚠️ SMS provider unavailable. Using dev fallback.');
+                            console.log('🔐 DEV MODE: Use this OTP code:', testOtp);
+                            console.log('📱 Phone:', `+91${mobile}`);
+
+                            sessionStorage.setItem('dev_vol_otp', testOtp);
+                            sessionStorage.setItem('dev_vol_otp_phone', `+91${mobile}`);
+                            sessionStorage.setItem('dev_vol_otp_time', Date.now().toString());
+
+                            alert(`⚠️ Dev Mode: Use OTP code: ${testOtp}`);
+                        } else {
+                            alert(error.message || 'Failed to send OTP. Please try again.');
+                            document.getElementById('globalLoader').style.display = 'none';
+                            return;
+                        }
+                    } else {
+                        console.log('[Volunteer OTP] ✅ OTP sent successfully via Supabase/Twilio');
+                        sessionStorage.removeItem('dev_vol_otp');
+                        sessionStorage.removeItem('dev_vol_otp_phone');
+                    }
+                } else {
+                    // Supabase not available - use dev fallback
+                    console.warn('[Volunteer OTP] ⚠️ Supabase not available, using dev fallback');
+                    const testOtp = '1234';
+                    sessionStorage.setItem('dev_vol_otp', testOtp);
+                    sessionStorage.setItem('dev_vol_otp_phone', `+91${mobile}`);
+                    sessionStorage.setItem('dev_vol_otp_time', Date.now().toString());
+                    alert(`⚠️ Dev Mode: Use OTP code: ${testOtp}`);
+                }
+
+                // Navigate to OTP page
+                document.getElementById('globalLoader').style.display = 'none';
+                navTo('page-volunteer-otp');
+
+                // Focus first OTP input
+                setTimeout(() => {
+                    const firstBox = document.querySelector('.otp-box-vol');
+                    if (firstBox) firstBox.focus();
+                }, 100);
+
+            } catch (err) {
+                console.error('[Volunteer OTP] Error sending OTP:', err);
+                alert('An error occurred. Please try again.');
+                document.getElementById('globalLoader').style.display = 'none';
+            }
+        }
+
+        async function verifyVolunteerOtp() {
+            const otpBoxes = document.querySelectorAll('.otp-box-vol');
+            const otp = Array.from(otpBoxes).map(box => box.value).join('');
+
+            if (otp.length !== 4) {
+                alert('Please enter complete 4-digit OTP');
+                return;
+            }
+
+            const mobile = sessionStorage.getItem('volunteer_mobile');
+            if (!mobile) {
+                alert('Session expired. Please try again.');
+                navTo('page-volunteer-login');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('globalLoader').style.display = 'flex';
+
+            try {
+                // Check for dev mode OTP first
+                const devOtp = sessionStorage.getItem('dev_vol_otp');
+                const devPhone = sessionStorage.getItem('dev_vol_otp_phone');
+                const devTime = sessionStorage.getItem('dev_vol_otp_time');
+
+                if (devOtp && devPhone === `+91${mobile}`) {
+                    // Check if OTP is still valid (5 minutes)
+                    const otpAge = Date.now() - parseInt(devTime);
+                    if (otpAge < 5 * 60 * 1000) {
+                        if (otp === devOtp) {
+                            console.log('[Volunteer OTP] ✅ Dev OTP verified');
+                            sessionStorage.removeItem('dev_vol_otp');
+                            sessionStorage.removeItem('dev_vol_otp_phone');
+                            sessionStorage.removeItem('dev_vol_otp_time');
+
+                            // Store volunteer session
+                            localStorage.setItem('volunteer_mobile', mobile);
+                            localStorage.setItem('volunteer_verified', 'true');
+
+                            document.getElementById('globalLoader').style.display = 'none';
+                            navTo('page-volunteer-dashboard');
+                            return;
+                        } else {
+                            alert('Invalid OTP. Please try again.');
+                            document.getElementById('globalLoader').style.display = 'none';
+                            return;
+                        }
+                    }
+                }
+
+                // Real Supabase OTP verification
+                if (window.supabase) {
+                    // Note: Supabase Auth uses 6-digit OTPs, but we're using 4-digit for UI
+                    // In production, you'd need to adjust the UI to use 6 digits
+                    // For now, we'll pad the OTP to 6 digits for testing
+                    const paddedOtp = otp.padEnd(6, '0');
+
+                    const { data, error } = await window.supabase.auth.verifyOtp({
+                        phone: `+91${mobile}`,
+                        token: paddedOtp,
+                        type: 'sms'
+                    });
+
+                    if (error) {
+                        console.error('[Volunteer OTP] Verification error:', error);
+                        alert(error.message || 'Invalid OTP. Please try again.');
+                        document.getElementById('globalLoader').style.display = 'none';
+                        return;
+                    }
+
+                    console.log('[Volunteer OTP] ✅ OTP verified successfully', data);
+
+                    // Store volunteer session
+                    if (data.session) {
+                        localStorage.setItem('volunteer_session', JSON.stringify({
+                            access_token: data.session.access_token,
+                            refresh_token: data.session.refresh_token,
+                            expires_at: data.session.expires_at,
+                            user: {
+                                id: data.session.user.id,
+                                phone: data.session.user.phone
+                            }
+                        }));
+                    }
+
+                    localStorage.setItem('volunteer_mobile', mobile);
+                    localStorage.setItem('volunteer_verified', 'true');
+
+                    document.getElementById('globalLoader').style.display = 'none';
+                    navTo('page-volunteer-dashboard');
+                } else {
+                    // Fallback if Supabase not available
+                    alert('Verification service unavailable. Please try again later.');
+                    document.getElementById('globalLoader').style.display = 'none';
+                }
+
+            } catch (err) {
+                console.error('[Volunteer OTP] Verification error:', err);
+                alert('Verification failed. Please try again.');
+                document.getElementById('globalLoader').style.display = 'none';
+            }
+        }
+
+        // Falling Background Leaves
+        function createFallingLeaves() {
+            const container = document.getElementById('leaf-container');
+            for (let i = 0; i < 10; i++) {
+                const l = document.createElement('i');
+                l.className = 'fas fa-leaf falling-leaf';
+                l.style.left = Math.random() * 100 + '%';
+                l.style.animationDuration = (Math.random() * 10 + 5) + 's';
+                l.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                l.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(l);
+            }
+        }
+    </script>
+</body>
+
+</html>
